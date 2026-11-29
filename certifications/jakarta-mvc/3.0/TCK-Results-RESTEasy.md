@@ -17,7 +17,7 @@ following is a summary of the TCK results for releases of Jakarta MVC.
   - [Jakarta MVC TCK 3.0.1](https://download.eclipse.org/jakartaee/mvc/3.0/jakarta-mvc-tck-3.0.1.zip)
   - SHA-256: `a65e43d5db742c168c838b94695c4aceda9e69a12484d81056edb319763a1811`
 - Public URL of TCK Results Summary:
-  - [https://eclipse-ee4j.github.io/krazo/certifications/jakarta-mvc/3.0/TCK-Results.html](https://eclipse-ee4j.github.io/krazo/certifications/jakarta-mvc/3.0/TCK-Results-RESTEasy.html)
+  - [https://eclipse-ee4j.github.io/krazo/certifications/jakarta-mvc/3.0/TCK-Results-RESTEasy.html](https://eclipse-ee4j.github.io/krazo/certifications/jakarta-mvc/3.0/TCK-Results-RESTEasy.html)
 - Any Additional Specification Certification Requirements:
   - None
 - Java runtime used to run the implementation:
