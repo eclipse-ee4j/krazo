@@ -31,6 +31,7 @@ public class LibertyDevArchiveProvider extends AbstractArchiveProvider {
     @Override
     public WebArchive getBaseArchive() {
         return ShrinkWrap.create(WebArchive.class)
+                .addAsResource("liberty/validation.xml", "META-INF/validation.xml")
                 .addAsLibraries(resolveMvcSpecJar())
                 .addAsLibraries(
                         ShrinkWrap.create(ExplodedImporter.class, "krazo-core.jar")
