@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2014-2015 Oracle and/or its affiliates. All rights reserved.
- * Copyright (c) 2018, 2019 Eclipse Krazo committers and contributors
+ * Copyright (c) 2018, 2026 Eclipse Krazo committers and contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,6 +20,7 @@ package org.eclipse.krazo.cdi;
 
 import org.eclipse.krazo.KrazoConfig;
 import org.eclipse.krazo.MvcContextImpl;
+import org.eclipse.krazo.asset.AssetFilter;
 import org.eclipse.krazo.binding.BeanValidationProducer;
 import org.eclipse.krazo.binding.BindingResultManager;
 import org.eclipse.krazo.binding.ConstraintViolationTranslator;
@@ -146,7 +147,10 @@ public class KrazoCdiExtension implements Extension {
                 UriTemplateParser.class,
 
                 // forms
-                FormMethodOverwriteFilter.class
+                FormMethodOverwriteFilter.class,
+
+                // asset
+                AssetFilter.class
         );
     }
 

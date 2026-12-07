@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2014-2015 Oracle and/or its affiliates. All rights reserved.
- * Copyright (c) 2018, 2019 Eclipse Krazo committers and contributors
+ * Copyright (c) 2018, 2026 Eclipse Krazo committers and contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -52,4 +52,15 @@ public interface Properties {
      * Property for defining default file extension for usage in views
      */
     String DEFAULT_VIEW_FILE_EXTENSION = "org.eclipse.krazo.defaultViewFileExtension";
+
+    /**
+     * String property that determines the path below the application path at which Krazo serves static assets,
+     * see {@link jakarta.mvc.MvcContext#asset(String)}. Defaults to {@link #DEFAULT_ASSET_PATH}.
+     */
+    String ASSET_PATH = "org.eclipse.krazo.assetPath";
+
+    /**
+     * Default value for {@link #ASSET_PATH}.
+     */
+    String DEFAULT_ASSET_PATH = "mvc-assets";
 }
