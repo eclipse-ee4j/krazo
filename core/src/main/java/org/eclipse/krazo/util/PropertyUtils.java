@@ -20,6 +20,9 @@ package org.eclipse.krazo.util;
 
 import jakarta.ws.rs.core.Configuration;
 
+import java.util.Arrays;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -33,14 +36,18 @@ public final class PropertyUtils {
     private static final Logger LOG = Logger.getLogger(PropertyUtils.class.getName());
 
     /**
+     * The invalid property values that have already been logged. Many properties are read for every
+     * request, so each invalid value is only logged once.
+     */
+    private static final Set<String> LOGGED_INVALID_VALUES = ConcurrentHashMap.newKeySet();
+
+    /**
      * Search for a property and return a default value if not found. Value
      * returned is of same type as default value.
      *
-     * <p>If the property is set to a value of another type, it is converted to the type of
-     * the default value where possible: a {@link String} such as {@code "true"} or {@code "42"}
-     * (as set with an init parameter in {@code web.xml}) to a {@link Boolean}, {@link Integer}
-     * or {@link Long}, and any value to a {@link String}. If that is not possible, a warning is
-     * logged and the default value is returned.</p>
+     * <p>If the default value is not {@code null}, this is the same as
+     * {@link #getProperty(Configuration, String, Class, Object)} with the type of the default value.
+     * If it is {@code null}, the value is returned unchanged.</p>
      *
      * @param config configuration to search for property.
      * @param name property name.
@@ -50,6 +57,33 @@ public final class PropertyUtils {
      */
     @SuppressWarnings("unchecked")
     public static <T> T getProperty(Configuration config, String name, T defaultValue) {
+        if (defaultValue == null) {
+            final Object value = config.getProperty(name);
+            LOG.fine(() -> "Property " + name + " is set to " + value);
+            return (T) value;
+        }
+
+        return getProperty(config, name, (Class<T>) defaultValue.getClass(), defaultValue);
+    }
+
+    /**
+     * Search for a property of the given type and return a default value if not found.
+     *
+     * <p>If the property is set to a value of another type, it is converted to the given type
+     * where possible: a {@link String} such as {@code "true"}, {@code "42"} or {@code "EXPLICIT"}
+     * (as set with an init parameter in {@code web.xml}) to a {@link Boolean}, {@link Integer},
+     * {@link Long} or enum constant (by name, ignoring case), and any value to a {@link String}.
+     * If that is not possible, a warning is logged once for that value and the default value is
+     * returned.</p>
+     *
+     * @param config configuration to search for property.
+     * @param name property name.
+     * @param type the type of the property.
+     * @param defaultValue default value, may be {@code null}.
+     * @param <T> type of the property.
+     * @return property or default value.
+     */
+    public static <T> T getProperty(Configuration config, String name, Class<T> type, T defaultValue) {
         final Object value = config.getProperty(name);
 
         if (value == null) {
@@ -57,21 +91,23 @@ public final class PropertyUtils {
             return defaultValue;
         }
 
-        if (defaultValue == null || defaultValue.getClass().isInstance(value)) {
+        if (type.isInstance(value)) {
             LOG.fine(() -> "Property " + name + " is set to " + value);
-            return (T) value;
+            return type.cast(value);
         }
 
-        final Object converted = convert(value, defaultValue.getClass());
+        final Object converted = convert(value, type);
         if (converted == null) {
-            LOG.log(Level.WARNING, "Property {0} is set to \"{1}\" ({2}), which cannot be converted to {3}. "
-                    + "Using the default value {4} instead.",
-                new Object[] {name, value, value.getClass().getName(), defaultValue.getClass().getName(), defaultValue});
+            if (LOGGED_INVALID_VALUES.add(name + "=" + value)) {
+                LOG.log(Level.WARNING, "Property {0} is set to \"{1}\" ({2}), which cannot be converted to {3}. {4}",
+                    new Object[] {name, value, value.getClass().getName(), describe(type),
+                        defaultValue != null ? "Using the default value " + defaultValue + " instead." : "Ignoring it."});
+            }
             return defaultValue;
         }
 
         LOG.fine(() -> "Property " + name + " is set to " + value + ", converted to " + converted);
-        return (T) converted;
+        return type.cast(converted);
     }
 
     /**
@@ -109,6 +145,21 @@ public final class PropertyUtils {
             return null;
         }
 
+        if (type.isEnum()) {
+            for (Object constant : type.getEnumConstants()) {
+                if (((Enum<?>) constant).name().equalsIgnoreCase(text)) {
+                    return constant;
+                }
+            }
+        }
+
         return null;
+    }
+
+    private static String describe(Class<?> type) {
+        if (type.isEnum()) {
+            return type.getName() + " (one of " + Arrays.toString(type.getEnumConstants()) + ")";
+        }
+        return type.getName();
     }
 }

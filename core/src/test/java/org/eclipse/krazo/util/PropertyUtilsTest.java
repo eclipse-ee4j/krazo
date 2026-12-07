@@ -25,6 +25,7 @@ import jakarta.ws.rs.core.Configuration;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 import java.util.logging.Handler;
 import java.util.logging.Level;
 import java.util.logging.LogRecord;
@@ -36,6 +37,7 @@ import static org.easymock.EasyMock.replay;
 import static org.easymock.EasyMock.verify;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 
 /**
@@ -106,6 +108,50 @@ public class PropertyUtilsTest {
         }
         assertEquals("flag", records.get(0).getParameters()[0]);
         assertEquals("yes", records.get(0).getParameters()[1]);
+    }
+
+    @Test
+    public void typedLookupConvertsEnumNamesAndChecksType() {
+        assertEquals(TimeUnit.SECONDS,
+            PropertyUtils.getProperty(config("unit", " seconds "), "unit", TimeUnit.class, TimeUnit.MINUTES));
+        assertEquals(TimeUnit.MINUTES,
+            PropertyUtils.getProperty(config("unit", "fortnights"), "unit", TimeUnit.class, TimeUnit.MINUTES));
+        // a null default value no longer means the value is returned unchecked
+        assertNull(PropertyUtils.getProperty(config("unit", new Object()), "unit", TimeUnit.class, null));
+        assertEquals("text", PropertyUtils.getProperty(config("text", "text"), "text", String.class, null));
+    }
+
+    @Test
+    public void warnsOnlyOncePerInvalidValue() {
+        List<LogRecord> records = new ArrayList<>();
+        Handler handler = new Handler() {
+            @Override
+            public void publish(LogRecord record) {
+                records.add(record);
+            }
+
+            @Override
+            public void flush() {
+            }
+
+            @Override
+            public void close() {
+            }
+        };
+        Logger logger = Logger.getLogger(PropertyUtils.class.getName());
+        logger.addHandler(handler);
+        try {
+            for (int i = 0; i < 3; i++) {
+                assertEquals(Integer.valueOf(1), PropertyUtils.getProperty(config("retries", "many"), "retries", 1));
+            }
+            assertEquals(Integer.valueOf(1), PropertyUtils.getProperty(config("retries", "lots"), "retries", 1));
+        } finally {
+            logger.removeHandler(handler);
+        }
+
+        assertEquals(2, records.size());
+        assertEquals("many", records.get(0).getParameters()[1]);
+        assertEquals("lots", records.get(1).getParameters()[1]);
     }
 
     private static Configuration config(String name, Object value) {
