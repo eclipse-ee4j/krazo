@@ -23,6 +23,9 @@
     does not reject requests with invalid controller parameters before Krazo can report them through
     BindingResult. Krazo validates controller parameters itself.
 
+    MvcBindingTraversableResolver hides @MvcBinding properties of controllers from RESTEasy, which validates
+    controller instances before invoking them. Krazo validates those properties itself.
+
     Packaged as WEB-INF/classes/META-INF/validation.xml: RESTEasy and the CDI validation extension on
     Open Liberty bootstrap Hibernate Validator from the classpath and ignore WEB-INF/validation.xml
     (https://github.com/OpenLiberty/open-liberty/issues/36404).
@@ -31,5 +34,6 @@
                    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                    xsi:schemaLocation="https://jakarta.ee/xml/ns/validation/configuration https://jakarta.ee/xml/ns/validation/validation-configuration-3.1.xsd"
                    version="3.1">
+    <traversable-resolver>org.eclipse.krazo.binding.validate.MvcBindingTraversableResolver</traversable-resolver>
     <executable-validation enabled="false"/>
 </validation-config>

@@ -186,6 +186,24 @@ public class PersonController {
     }
 }
 ----
+
+`@ValidateOnExecution` doesn't cover `@MvcBinding` fields and properties of the controller itself, because
+RESTEasy validates the controller instance before invoking it. For these, configure the
+`MvcBindingTraversableResolver` of Eclipse Krazo in `META-INF/validation.xml`, which must be packaged as
+`WEB-INF/classes/META-INF/validation.xml` on OpenLiberty. The resolver hides the `@MvcBinding` properties of
+controllers from validators of the application's `ValidatorFactory`, including the one RESTEasy uses. Eclipse
+Krazo still validates them and reports the violations in `BindingResult`. All other properties are validated
+as usual.
+
+[source,xml]
+----
+<validation-config xmlns="https://jakarta.ee/xml/ns/validation/configuration"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="https://jakarta.ee/xml/ns/validation/configuration https://jakarta.ee/xml/ns/validation/validation-configuration-3.1.xsd"
+                   version="3.1">
+    <traversable-resolver>org.eclipse.krazo.binding.validate.MvcBindingTraversableResolver</traversable-resolver>
+</validation-config>
+----
 ====
 
 ====== Thorntail

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, 2022 Eclipse Krazo committers and contributors
+ * Copyright (c) 2018, 2026 Eclipse Krazo committers and contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,32 +18,44 @@
 package org.eclipse.krazo.resteasy.validation;
 
 import org.jboss.resteasy.spi.HttpRequest;
-import org.jboss.resteasy.spi.validation.GeneralValidator;
+import org.jboss.resteasy.spi.InjectorFactory;
+import org.jboss.resteasy.spi.validation.GeneralValidatorCDI;
 import org.eclipse.krazo.util.AnnotationUtils;
 
 import jakarta.mvc.Controller;
 import java.lang.reflect.Method;
 
 /**
- * Custom implementation of {@link GeneralValidator} which will ignore all
- * validation requests for MVC controller.
+ * Custom implementation of {@link GeneralValidatorCDI} which will ignore all
+ * validation requests for MVC controllers. Krazo validates controllers itself,
+ * so that constraint violations are reported in {@link jakarta.mvc.binding.BindingResult}.
+ *
+ * <p>RESTEasy validates resources in two places: before invoking a resource method, and,
+ * for CDI managed resources, right after injecting them. Both must ignore controllers.</p>
  *
  * @author Christian Kaltepoth
  */
-class KrazoGeneralValidator implements GeneralValidator {
+class KrazoGeneralValidator implements GeneralValidatorCDI {
 
-    private final GeneralValidator delegate;
+    private final GeneralValidatorCDI delegate;
 
-    KrazoGeneralValidator(GeneralValidator delegate) {
+    KrazoGeneralValidator(GeneralValidatorCDI delegate) {
         this.delegate = delegate;
     }
 
     @Override
     public boolean isValidatable(Class<?> clazz) {
-        boolean mvcController = AnnotationUtils.hasAnnotation(clazz, Controller.class);
+        return !isController(clazz) && delegate.isValidatable(clazz);
+    }
 
-        return !mvcController && delegate.isValidatable(clazz);
+    @Override
+    public boolean isValidatable(Class<?> clazz, InjectorFactory injectorFactory) {
+        return !isController(clazz) && delegate.isValidatable(clazz, injectorFactory);
+    }
 
+    @Override
+    public boolean isValidatableFromCDI(Class<?> clazz) {
+        return !isController(clazz) && delegate.isValidatableFromCDI(clazz);
     }
 
     @Override
@@ -73,6 +85,20 @@ class KrazoGeneralValidator implements GeneralValidator {
     @Override
     public void checkViolations(HttpRequest request) {
         delegate.checkViolations(request);
+    }
+
+    @Override
+    public void checkViolationsfromCDI(HttpRequest request) {
+        delegate.checkViolationsfromCDI(request);
+    }
+
+    @Override
+    public void checkForConstraintViolations(HttpRequest request, Exception e) {
+        delegate.checkForConstraintViolations(request, e);
+    }
+
+    private static boolean isController(Class<?> clazz) {
+        return AnnotationUtils.hasAnnotation(clazz, Controller.class);
     }
 
 }

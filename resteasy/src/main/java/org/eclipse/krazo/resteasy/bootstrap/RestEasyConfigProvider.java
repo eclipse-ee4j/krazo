@@ -19,6 +19,7 @@ package org.eclipse.krazo.resteasy.bootstrap;
 
 import org.eclipse.krazo.bootstrap.ConfigProvider;
 import org.eclipse.krazo.resteasy.validation.KrazoValidationResolver;
+import org.eclipse.krazo.resteasy.validation.KrazoValidationResolverCDI;
 
 import jakarta.ws.rs.core.FeatureContext;
 import java.util.logging.Logger;
@@ -41,6 +42,7 @@ public class RestEasyConfigProvider implements ConfigProvider {
         // the resolver there fails with a NoClassDefFoundError, which aborts the initialization of Krazo.
         if (isGeneralValidatorVisible()) {
             context.register(KrazoValidationResolver.class);
+            context.register(KrazoValidationResolverCDI.class);
         } else {
             log.warning("The RESTEasy validation SPI (" + GENERAL_VALIDATOR_CLASS + ") is not visible "
                     + "to the application, so Eclipse Krazo cannot stop RESTEasy from validating the parameters "
