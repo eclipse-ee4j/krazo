@@ -11,7 +11,7 @@ pipeline {
     stage("Compile") {
       steps {
         withMaven() {
-          sh "mvn -Psnapshots compile"
+          sh "mvn -U -Psnapshots compile"
         }
       }
     }
