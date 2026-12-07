@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2019 Eclipse Krazo committers and contributors
+ * Copyright (c) 2019, 2026 Eclipse Krazo committers and contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -24,6 +24,7 @@ import java.util.concurrent.Callable;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.container.ContainerRequestContext;
+import jakarta.ws.rs.core.Response;
 
 import org.eclipse.krazo.MvcContextImpl;
 import org.eclipse.krazo.locale.LocaleResolverChain;
@@ -47,6 +48,8 @@ public class RequestLifecycle {
 
     private Method controllerMethod;
 
+    private boolean controllerMediaTypeSet = false;
+
     public void beforeAll(ContainerRequestContext context) {
 
         // initialize request locale
@@ -62,6 +65,7 @@ public class RequestLifecycle {
         try {
             Object result = invocation.call();
             controllerExecuted = true;
+            controllerMediaTypeSet = result instanceof Response response && response.getMediaType() != null;
 
             return result;
 
@@ -76,5 +80,14 @@ public class RequestLifecycle {
 
     public Method getControllerMethod() {
         return controllerMethod;
+    }
+
+    /**
+     * Whether the controller returned a {@link Response} with a media type set explicitly.
+     *
+     * @return {@code true} if the controller set the media type of its response
+     */
+    public boolean isControllerMediaTypeSet() {
+        return controllerMediaTypeSet;
     }
 }

@@ -156,7 +156,8 @@ public class ViewResponseFilter implements ContainerResponseFilter {
                 throw new ServerErrorException(messages.get("EntityToStringNull", method), INTERNAL_SERVER_ERROR);
             }
             responseContext.setEntity(new Viewable(view), null,
-                    defaultMediaTypeIfRequired(responseContext.getMediaType(), hasProduces(resourceInfo)));
+                    controllerMediaType(responseContext.getMediaType(), hasProduces(resourceInfo),
+                            requestLifecycle.isControllerMediaTypeSet()));
         }
 
         // Redirect logic, entity must be a Viewable if not null
@@ -214,6 +215,23 @@ public class ViewResponseFilter implements ContainerResponseFilter {
     private static boolean hasProduces(ResourceInfo resourceInfo) {
         return resourceInfo.getResourceMethod().getAnnotation(Produces.class) != null
                 || getAnnotation(resourceInfo.getResourceClass(), Produces.class) != null;
+    }
+
+    /*
+     * The media type of a view returned by a controller. Controllers without @Produces produce text/html, as if
+     * they declared @Produces("text/html"), which is what Jersey does through KrazoModelProcessor. Other runtimes
+     * like RESTEasy negotiate the media type of a String or Viewable from the Accept header instead, and would
+     * send the view as application/xml for Accept: application/xml. So without @Produces, only a media type
+     * set explicitly on a Response returned by the controller is kept.
+     */
+    static MediaType controllerMediaType(MediaType mediaType, boolean hasProduces, boolean mediaTypeSet) {
+        if (hasProduces) {
+            return mediaType;
+        }
+        if (!mediaTypeSet) {
+            return MediaType.TEXT_HTML_TYPE;
+        }
+        return defaultMediaTypeIfRequired(mediaType, false);
     }
 
     /*

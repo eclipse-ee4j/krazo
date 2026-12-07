@@ -20,6 +20,7 @@ package org.eclipse.krazo.core;
 import jakarta.ws.rs.core.MediaType;
 import org.junit.Test;
 
+import static org.eclipse.krazo.core.ViewResponseFilter.controllerMediaType;
 import static org.eclipse.krazo.core.ViewResponseFilter.defaultMediaTypeIfRequired;
 import static org.junit.Assert.assertEquals;
 
@@ -39,6 +40,28 @@ public class ViewResponseFilterMediaTypeTest {
     public void explicitMediaTypeIsKeptWithoutProduces() {
         assertEquals(MediaType.TEXT_PLAIN_TYPE, defaultMediaTypeIfRequired(MediaType.TEXT_PLAIN_TYPE, false));
         assertEquals(MediaType.TEXT_HTML_TYPE, defaultMediaTypeIfRequired(MediaType.TEXT_HTML_TYPE, false));
+    }
+
+    @Test
+    public void viewsOfControllersWithoutProducesAreTextHtml() {
+        assertEquals(MediaType.TEXT_HTML_TYPE, controllerMediaType(null, false, false));
+        assertEquals(MediaType.TEXT_HTML_TYPE, controllerMediaType(MediaType.WILDCARD_TYPE, false, false));
+        assertEquals(MediaType.TEXT_HTML_TYPE, controllerMediaType(MediaType.APPLICATION_XML_TYPE, false, false));
+        assertEquals(MediaType.TEXT_HTML_TYPE, controllerMediaType(MediaType.APPLICATION_JSON_TYPE, false, false));
+        assertEquals(MediaType.TEXT_HTML_TYPE, controllerMediaType(MediaType.TEXT_PLAIN_TYPE, false, false));
+    }
+
+    @Test
+    public void responsesOfControllersWithoutProducesKeepExplicitMediaType() {
+        assertEquals(MediaType.TEXT_PLAIN_TYPE, controllerMediaType(MediaType.TEXT_PLAIN_TYPE, false, true));
+        assertEquals(MediaType.TEXT_HTML_TYPE, controllerMediaType(MediaType.APPLICATION_OCTET_STREAM_TYPE, false, true));
+        assertEquals(MediaType.TEXT_HTML_TYPE, controllerMediaType(null, false, true));
+    }
+
+    @Test
+    public void viewsOfControllersWithProducesKeepNegotiatedMediaType() {
+        assertEquals(MediaType.APPLICATION_XML_TYPE, controllerMediaType(MediaType.APPLICATION_XML_TYPE, true, false));
+        assertEquals(MediaType.TEXT_PLAIN_TYPE, controllerMediaType(MediaType.TEXT_PLAIN_TYPE, true, true));
     }
 
     @Test
