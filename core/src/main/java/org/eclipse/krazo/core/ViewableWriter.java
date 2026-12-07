@@ -373,7 +373,13 @@ public class ViewableWriter implements MessageBodyWriter<jakarta.mvc.Viewable> {
             if (contentType != null) {
                 setContentType(String.valueOf(contentType));
             }
-            copyHeadersToServletResponse();
+
+            // The headers were already copied before rendering. Once the view has committed
+            // the response (a JSP forward always does), the container ignores header changes,
+            // so only copy them again while they can still take effect.
+            if (!isCommitted()) {
+                copyHeadersToServletResponse();
+            }
         }
 
         private String serializeHeaderValue(Object value) {
