@@ -151,7 +151,7 @@ public class ViewResponseFilter implements ContainerResponseFilter {
                 throw new ServerErrorException(messages.get("VoidControllerNoView", method), INTERNAL_SERVER_ERROR);
             }
         } else {
-            final String view = appendExtensionIfRequired(entityType == Viewable.class ? ((Viewable) entity).getView() : entity.toString());
+            final String view = appendExtensionIfRequired(entity instanceof jakarta.mvc.Viewable viewable ? viewable.getView() : entity.toString());
             if (view == null) {
                 throw new ServerErrorException(messages.get("EntityToStringNull", method), INTERNAL_SERVER_ERROR);
             }

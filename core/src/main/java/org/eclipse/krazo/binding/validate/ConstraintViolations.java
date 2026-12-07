@@ -95,18 +95,27 @@ public class ConstraintViolations {
 
         Class<?> leafBeanClass = violation.getLeafBean().getClass();
         Set<Annotation> allAnnotations = new HashSet<>();
-        try {
 
-            Field field = leafBeanClass.getDeclaredField(node.getName());
+        // the field may be declared in a superclass of the leaf bean
+        Field field = findField(leafBeanClass, node.getName());
+        if (field != null) {
             allAnnotations.addAll(Arrays.asList(field.getAnnotations()));
-
-        } catch (NoSuchFieldException e) {
-            // ignore for now
         }
 
         allAnnotations.addAll(readAndWriteMethodAnnotationsForField(leafBeanClass, node.getName()));
 
         return allAnnotations.toArray(new Annotation[0]);
+    }
+
+    private static Field findField(Class<?> clazz, String name) {
+        for (Class<?> c = clazz; c != null && c != Object.class; c = c.getSuperclass()) {
+            try {
+                return c.getDeclaredField(name);
+            } catch (NoSuchFieldException e) {
+                // continue with the superclass
+            }
+        }
+        return null;
     }
 
     private static Annotation[] getParameterAnnotations(ConstraintViolation<?> violation, Path.MethodNode methodNode,

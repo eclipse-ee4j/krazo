@@ -27,13 +27,16 @@ import jakarta.mvc.engine.ViewEngine;
  * of {@link jakarta.mvc.Models} and a {@link jakarta.mvc.engine.ViewEngine} class, in
  * which only the view information is mandatory.
  *
+ * <p>This class extends {@link jakarta.mvc.Viewable} with Krazo specific options. Applications
+ * that only need to specify a view should use {@link jakarta.mvc.Viewable} instead.
+ *
  * @author Santiago Pericas-Geertsen
  * @see jakarta.mvc.Models
  * @see Controller
  * @see jakarta.mvc.engine.ViewEngine
  * @since 1.0
  */
-public class Viewable {
+public class Viewable extends jakarta.mvc.Viewable {
 
     private String view;
 
@@ -78,6 +81,7 @@ public class Viewable {
      * @param viewEngine the view engine class.
      */
     public Viewable(String view, Models models, Class<? extends ViewEngine> viewEngine) {
+        super(view);
         this.view = view;
         this.models = models;
         this.viewEngine = viewEngine;
@@ -88,6 +92,7 @@ public class Viewable {
      *
      * @return the view.
      */
+    @Override
     public String getView() {
         return view;
     }
