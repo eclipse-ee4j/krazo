@@ -31,28 +31,20 @@ import jakarta.mvc.form.FormMethodOverwriter;
 import jakarta.mvc.security.Csrf;
 import jakarta.ws.rs.core.Configuration;
 
-import java.util.Arrays;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.logging.Level;
-import java.util.logging.Logger;
+import static org.eclipse.krazo.util.PropertyUtils.getProperty;
 
 /**
  * This class encapsulates the effective runtime configuration. All methods
  * will return either the explicitly configured configuration value or the default
  * value.
  *
+ * <p>All properties are read with {@link org.eclipse.krazo.util.PropertyUtils}, which logs the
+ * lookups, converts values of another type where possible (for example the name of an enum
+ * constant as a string), and logs a warning for values it cannot use.</p>
+ *
  * @author Christian Kaltepoth
  */
 public class KrazoConfig {
-
-    private static final Logger LOG = Logger.getLogger(KrazoConfig.class.getName());
-
-    /**
-     * The invalid property values that have already been logged. The properties are read for every
-     * request, so each invalid value is only logged once.
-     */
-    private static final Set<String> LOGGED_INVALID_VALUES = ConcurrentHashMap.newKeySet();
 
     @Inject
     @JaxRsContext
@@ -60,14 +52,14 @@ public class KrazoConfig {
 
     public Csrf.CsrfOptions getCsrfOptions() {
         // default as defined in the spec
-        return getEnumProperty(Csrf.CSRF_PROTECTION, Csrf.CsrfOptions.class, Csrf.CsrfOptions.IMPLICIT);
+        return getProperty(config, Csrf.CSRF_PROTECTION, Csrf.CsrfOptions.class, Csrf.CsrfOptions.IMPLICIT);
     }
 
     public CsrfTokenStrategy getCsrfTokenStrategy() {
 
-        Object value = config.getProperty(Properties.CSRF_TOKEN_STRATEGY);
-        if (value instanceof CsrfTokenStrategy) {
-            return (CsrfTokenStrategy) value;
+        CsrfTokenStrategy strategy = getProperty(config, Properties.CSRF_TOKEN_STRATEGY, CsrfTokenStrategy.class, null);
+        if (strategy != null) {
+            return strategy;
         }
 
         // default
@@ -78,52 +70,31 @@ public class KrazoConfig {
     }
 
     public String getDefaultViewFileExtension() {
-        Object value = config.getProperty(ViewEngine.VIEW_EXTENSION);
-        if (value instanceof String) {
-            return (String) value;
-        }
-        return null;
+        return getProperty(config, ViewEngine.VIEW_EXTENSION, String.class, null);
     }
 
     public String getCsrfHeaderName() {
-
-        Object value = config.getProperty(Csrf.CSRF_HEADER_NAME);
-        if (value != null) {
-            return value.toString();
-        }
-
-        return Csrf.DEFAULT_CSRF_HEADER_NAME;
-
+        return getProperty(config, Csrf.CSRF_HEADER_NAME, String.class, Csrf.DEFAULT_CSRF_HEADER_NAME);
     }
 
     public String getRedirectScopeCookieName() {
-        Object value = config.getProperty(Properties.REDIRECT_SCOPE_COOKIE_NAME);
-        if (value instanceof String) {
-            return (String) value;
-        }
-        return RedirectScopeManager.DEFAULT_COOKIE_NAME;
+        return getProperty(config, Properties.REDIRECT_SCOPE_COOKIE_NAME, String.class,
+            RedirectScopeManager.DEFAULT_COOKIE_NAME);
     }
 
     public String getRedirectScopeAttributeName() {
-        Object value = config.getProperty(Properties.REDIRECT_SCOPE_QUERY_PARAM_NAME);
-        if (value instanceof String) {
-            return (String) value;
-        }
-        return RedirectScopeManager.DEFAULT_QUERY_PARAM_NAME;
+        return getProperty(config, Properties.REDIRECT_SCOPE_QUERY_PARAM_NAME, String.class,
+            RedirectScopeManager.DEFAULT_QUERY_PARAM_NAME);
     }
 
     public FormMethodOverwriter.Options getFormMethodOverwriteOption() {
-        return getEnumProperty(FormMethodOverwriter.FORM_METHOD_OVERWRITE, FormMethodOverwriter.Options.class,
+        return getProperty(config, FormMethodOverwriter.FORM_METHOD_OVERWRITE, FormMethodOverwriter.Options.class,
             FormMethodOverwriter.Options.ENABLED);
     }
 
     public String getFormMethodOverwriteField() {
-        final Object value = config.getProperty(FormMethodOverwriter.HIDDEN_FIELD_NAME);
-        if (value instanceof String) {
-            return String.valueOf(value);
-        }
-
-        return FormMethodOverwriter.DEFAULT_HIDDEN_FIELD_NAME;
+        return getProperty(config, FormMethodOverwriter.HIDDEN_FIELD_NAME, String.class,
+            FormMethodOverwriter.DEFAULT_HIDDEN_FIELD_NAME);
     }
 
     /**
@@ -133,8 +104,8 @@ public class KrazoConfig {
      * @return the asset folder.
      */
     public String getAssetFolder() {
-        final Object value = config.getProperty(MvcContext.ASSET_FOLDER);
-        return AssetPaths.normalizeFolder(value instanceof String ? (String) value : MvcContext.DEFAULT_ASSET_FOLDER);
+        return AssetPaths.normalizeFolder(
+            getProperty(config, MvcContext.ASSET_FOLDER, String.class, MvcContext.DEFAULT_ASSET_FOLDER));
     }
 
     /**
@@ -144,8 +115,7 @@ public class KrazoConfig {
      * @return the asset path.
      */
     public String getAssetPath() {
-        final Object value = config.getProperty(Properties.ASSET_PATH);
-        String path = value instanceof String ? (String) value : Properties.DEFAULT_ASSET_PATH;
+        String path = getProperty(config, Properties.ASSET_PATH, String.class, Properties.DEFAULT_ASSET_PATH);
         while (path.startsWith("/")) {
             path = path.substring(1);
         }
@@ -153,39 +123,5 @@ public class KrazoConfig {
             path = path.substring(0, path.length() - 1);
         }
         return path.isEmpty() ? Properties.DEFAULT_ASSET_PATH : path;
-    }
-
-    /**
-     * Reads an enum-typed property. Besides an enum constant, the property may be set to the name of
-     * a constant as a string (ignoring case and surrounding whitespace), as is the case for example
-     * with init parameters in {@code web.xml}. Any other value is logged as a warning and the default
-     * value is used instead.
-     */
-    private <E extends Enum<E>> E getEnumProperty(String name, Class<E> type, E defaultValue) {
-        final Object value = config.getProperty(name);
-        if (value == null) {
-            return defaultValue;
-        }
-
-        if (type.isInstance(value)) {
-            return type.cast(value);
-        }
-
-        if (value instanceof String) {
-            final String text = ((String) value).trim();
-            for (E constant : type.getEnumConstants()) {
-                if (constant.name().equalsIgnoreCase(text)) {
-                    return constant;
-                }
-            }
-        }
-
-        if (LOGGED_INVALID_VALUES.add(name + "=" + value)) {
-            LOG.log(Level.WARNING, "Property {0} is set to \"{1}\" ({2}), which is not one of {3}. "
-                    + "Using the default value {4} instead.",
-                new Object[] {name, value, value.getClass().getName(), Arrays.toString(type.getEnumConstants()),
-                    defaultValue});
-        }
-        return defaultValue;
     }
 }
