@@ -72,6 +72,8 @@ public class ViewableWriterTest {
         ViewableWriter writer = new ViewableWriter();
         assertFalse(writer.isWriteable(null, null, new Annotation[] {}, MediaType.WILDCARD_TYPE));
         assertTrue(writer.isWriteable(Viewable.class, null, new Annotation[] {}, MediaType.WILDCARD_TYPE));
+        assertTrue(writer.isWriteable(jakarta.mvc.Viewable.class, null, new Annotation[] {}, MediaType.WILDCARD_TYPE));
+        assertFalse(writer.isWriteable(String.class, null, new Annotation[] {}, MediaType.WILDCARD_TYPE));
     }
 
     /**

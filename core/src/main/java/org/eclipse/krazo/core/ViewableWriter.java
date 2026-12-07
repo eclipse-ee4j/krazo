@@ -18,6 +18,7 @@
  */
 package org.eclipse.krazo.core;
 
+import org.eclipse.krazo.KrazoConfig;
 import org.eclipse.krazo.engine.ViewEngineContextImpl;
 import org.eclipse.krazo.engine.ViewEngineFinder;
 import org.eclipse.krazo.engine.Viewable;
@@ -70,7 +71,7 @@ import static org.eclipse.krazo.util.HttpUtil.unwrapOriginalResponse;
  * @author Santiago Pericas-Geertsen
  */
 @Produces(MediaType.WILDCARD)
-public class ViewableWriter implements MessageBodyWriter<Viewable> {
+public class ViewableWriter implements MessageBodyWriter<jakarta.mvc.Viewable> {
 
     @Inject
     private Instance<Models> modelsInstance;
@@ -105,13 +106,16 @@ public class ViewableWriter implements MessageBodyWriter<Viewable> {
     @Inject
     private EventDispatcher eventDispatcher;
 
+    @Inject
+    private KrazoConfig krazoConfig;
+
     @Override
     public boolean isWriteable(Class<?> aClass, Type type, Annotation[] annotations, MediaType mediaType) {
-        return aClass == Viewable.class;
+        return aClass != null && jakarta.mvc.Viewable.class.isAssignableFrom(aClass);
     }
 
     @Override
-    public long getSize(Viewable viewable, Class<?> aClass, Type type, Annotation[] annotations, MediaType mediaType) {
+    public long getSize(jakarta.mvc.Viewable viewable, Class<?> aClass, Type type, Annotation[] annotations, MediaType mediaType) {
         return -1;
     }
 
@@ -120,9 +124,21 @@ public class ViewableWriter implements MessageBodyWriter<Viewable> {
      * is found, is forwards the request back to the servlet container.
      */
     @Override
-    public void writeTo(Viewable viewable, Class<?> aClass, Type type, Annotation[] annotations, MediaType resolvedMediaType,
+    public void writeTo(jakarta.mvc.Viewable entity, Class<?> aClass, Type type, Annotation[] annotations, MediaType resolvedMediaType,
                         MultivaluedMap<String, Object> headers, OutputStream out)
         throws IOException, WebApplicationException {
+
+        // Controller results are converted to a Krazo Viewable by the ViewResponseFilter. Any other
+        // jakarta.mvc.Viewable, for example one returned by an ExceptionMapper, is processed like a view
+        // returned by a controller, defaulting to text/html if the response doesn't specify a media type.
+        final Viewable viewable;
+        if (entity instanceof Viewable krazoViewable) {
+            viewable = krazoViewable;
+        } else {
+            viewable = new Viewable(ViewResponseFilter.appendExtensionIfRequired(entity.getView(),
+                                                                                krazoConfig.getDefaultViewFileExtension()));
+            resolvedMediaType = ViewResponseFilter.defaultMediaTypeIfRequired(resolvedMediaType, false);
+        }
 
         // Find engine for this Viewable
         final ViewEngine engine = engineFinder.find(viewable);
