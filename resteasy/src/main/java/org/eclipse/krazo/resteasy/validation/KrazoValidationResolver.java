@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, 2019 Eclipse Krazo committers and contributors
+ * Copyright (c) 2018, 2026 Eclipse Krazo committers and contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,6 +19,7 @@ package org.eclipse.krazo.resteasy.validation;
 
 import org.jboss.resteasy.plugins.validation.ValidatorContextResolver;
 import org.jboss.resteasy.spi.validation.GeneralValidator;
+import org.jboss.resteasy.spi.validation.GeneralValidatorCDI;
 
 import jakarta.ws.rs.ext.ContextResolver;
 
@@ -33,7 +34,7 @@ public class KrazoValidationResolver implements ContextResolver<GeneralValidator
     public GeneralValidator getContext(Class<?> aClass) {
 
         // get the real RESTEasy validator
-        GeneralValidator wrapped = new ValidatorContextResolver().getContext(aClass);
+        GeneralValidatorCDI wrapped = new ValidatorContextResolver().getContext(aClass);
 
         // only delegate to wrapped validator for regular JAX-RS requests
         return new KrazoGeneralValidator(wrapped);

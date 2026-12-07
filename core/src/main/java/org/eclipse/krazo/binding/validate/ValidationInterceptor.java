@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, 2019 Eclipse Krazo committers and contributors
+ * Copyright (c) 2018, 2026 Eclipse Krazo committers and contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -76,7 +76,7 @@ public class ValidationInterceptor {
                 resource.getClass().getName(), method.getName()
         });
 
-        Validator validator = validatorFactory.getValidator();
+        Validator validator = createValidator();
         ExecutableValidator executableValidator = validator.forExecutables();
 
         // validate controller property parameters
@@ -99,6 +99,19 @@ public class ValidationInterceptor {
 
         return result;
 
+    }
+
+    /**
+     * Creates the validator for controllers. If the factory hides MVC bindings of controllers from validation
+     * with {@link MvcBindingTraversableResolver}, the validator uses its delegate, so they are validated here.
+     */
+    private Validator createValidator() {
+        if (validatorFactory.getTraversableResolver() instanceof MvcBindingTraversableResolver resolver) {
+            return validatorFactory.usingContext()
+                    .traversableResolver(resolver.getDelegate())
+                    .getValidator();
+        }
+        return validatorFactory.getValidator();
     }
 
     private void processViolations(InvocationContext ctx, Set<ConstraintViolation<Object>> violations) {
