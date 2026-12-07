@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2014-2015 Oracle and/or its affiliates. All rights reserved.
- * Copyright (c) 2018, 2019 Eclipse Krazo committers and contributors
+ * Copyright (c) 2018, 2026 Eclipse Krazo committers and contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,6 +18,7 @@
  */
 package org.eclipse.krazo;
 
+import org.eclipse.krazo.asset.AssetPaths;
 import org.eclipse.krazo.jaxrs.JaxRsContext;
 import org.eclipse.krazo.uri.ApplicationUris;
 import org.eclipse.krazo.util.PathUtils;
@@ -140,6 +141,12 @@ public class MvcContextImpl implements MvcContext {
     @Override
     public UriBuilder uriBuilder(String identifier) {
         return applicationUris.getUriBuilder(identifier);
+    }
+
+    @Override
+    public URI asset(String path) {
+        Objects.requireNonNull(path, "path must not be null");
+        return URI.create(getBasePath() + "/" + krazoConfig.getAssetPath() + "/" + AssetPaths.encode(path));
     }
 
 }

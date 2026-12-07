@@ -223,3 +223,60 @@ public class MyApplication extends Application {
 
 In this example, Krazo will assume that every view is a JSP file.
 So in case you return the view `edit` from your Controller, Krazo will search for a file `edit.jsp`.
+
+=== Static Assets
+
+Krazo serves the static assets of an application, such as style sheets, scripts and images, from the asset folder.
+Views reference them with `MvcContext#asset(String)`, which returns the URI of an asset relative to the asset folder:
+
+[source,html]
+....
+<link rel="stylesheet" href="${mvc.asset('css/style.css')}">
+....
+
+Krazo serves the assets below the application path, so this also works for applications that use `/` as application path.
+Krazo determines the content type from the MIME type mappings of the web application and supports conditional requests based on the last modification time of an asset.
+
+==== MvcContext.ASSET_FOLDER (jakarta.mvc.MvcContext.assetFolder)
+
+The asset folder defaults to `/WEB-INF/assets/`, so the Servlet container doesn't serve the assets directly.
+The property `jakarta.mvc.MvcContext.assetFolder` changes the asset folder:
+
+[source,java]
+....
+import jakarta.mvc.MvcContext;
+
+public class MyApplication extends Application {
+
+    @Override
+    public Map<String, Object> getProperties() {
+        final Map<String, Object> props = new HashMap<>();
+
+        props.put(MvcContext.ASSET_FOLDER, "/WEB-INF/static/");
+
+        return props;
+    }
+}
+....
+
+==== Properties.ASSET_PATH (org.eclipse.krazo.assetPath)
+
+Krazo serves assets at `<application path>/mvc-assets/<path of the asset>`.
+If this conflicts with a resource of your application, the property `org.eclipse.krazo.assetPath` changes the path below the application path:
+
+[source,java]
+....
+import org.eclipse.krazo.Properties;
+
+public class MyApplication extends Application {
+
+    @Override
+    public Map<String, Object> getProperties() {
+        final Map<String, Object> props = new HashMap<>();
+
+        props.put(Properties.ASSET_PATH, "static");
+
+        return props;
+    }
+}
+....

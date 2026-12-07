@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2014-2015 Oracle and/or its affiliates. All rights reserved.
- * Copyright (c) 2018, 2025 Eclipse Krazo committers and contributors
+ * Copyright (c) 2018, 2026 Eclipse Krazo committers and contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,12 +18,14 @@
  */
 package org.eclipse.krazo;
 
+import org.eclipse.krazo.asset.AssetPaths;
 import org.eclipse.krazo.cdi.RedirectScopeManager;
 import org.eclipse.krazo.jaxrs.JaxRsContext;
 import org.eclipse.krazo.security.CsrfTokenStrategy;
 import org.eclipse.krazo.security.SessionCsrfTokenStrategy;
 
 import jakarta.inject.Inject;
+import jakarta.mvc.MvcContext;
 import jakarta.mvc.engine.ViewEngine;
 import jakarta.mvc.form.FormMethodOverwriter;
 import jakarta.mvc.security.Csrf;
@@ -120,5 +122,34 @@ public class KrazoConfig {
         }
 
         return FormMethodOverwriter.DEFAULT_HIDDEN_FIELD_NAME;
+    }
+
+    /**
+     * Returns the asset folder, configured with {@link MvcContext#ASSET_FOLDER}, normalized to start and end with
+     * a slash.
+     *
+     * @return the asset folder.
+     */
+    public String getAssetFolder() {
+        final Object value = config.getProperty(MvcContext.ASSET_FOLDER);
+        return AssetPaths.normalizeFolder(value instanceof String ? (String) value : MvcContext.DEFAULT_ASSET_FOLDER);
+    }
+
+    /**
+     * Returns the path below the application path at which assets are served, configured with
+     * {@link Properties#ASSET_PATH}, without leading and trailing slashes.
+     *
+     * @return the asset path.
+     */
+    public String getAssetPath() {
+        final Object value = config.getProperty(Properties.ASSET_PATH);
+        String path = value instanceof String ? (String) value : Properties.DEFAULT_ASSET_PATH;
+        while (path.startsWith("/")) {
+            path = path.substring(1);
+        }
+        while (path.endsWith("/")) {
+            path = path.substring(0, path.length() - 1);
+        }
+        return path.isEmpty() ? Properties.DEFAULT_ASSET_PATH : path;
     }
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, 2021 Eclipse Krazo committers and contributors
+ * Copyright (c) 2018, 2026 Eclipse Krazo committers and contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,6 +21,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
+import org.eclipse.krazo.asset.AssetFilter;
 import org.eclipse.krazo.binding.convert.MvcConverterProvider;
 import org.eclipse.krazo.core.ViewResponseFilter;
 import org.eclipse.krazo.core.ViewableWriter;
@@ -50,7 +51,8 @@ public class DefaultConfigProvider implements ConfigProvider {
             PreMatchingRequestFilter.class,
             PostMatchingRequestFilter.class,
             MvcConverterProvider.class,
-            FormMethodOverwriteFilter.class
+            FormMethodOverwriteFilter.class,
+            AssetFilter.class
         )
     );
 
