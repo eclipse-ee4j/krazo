@@ -131,6 +131,7 @@ public class ViewableWriterTest {
         response.setHeader(anyString(), anyString());
         expectLastCall().anyTimes();
         expect(response.getCharacterEncoding()).andReturn("UTF-8").anyTimes();
+        expect(response.isCommitted()).andReturn(false).anyTimes();
         Field responseField = writer.getClass().getDeclaredField("injectedResponse");
         responseField.setAccessible(true);
         responseField.set(writer, response);
@@ -191,6 +192,7 @@ public class ViewableWriterTest {
             return null;
         }).anyTimes();
         expect(response.getCharacterEncoding()).andReturn("UTF-8").anyTimes();
+        expect(response.isCommitted()).andReturn(false).anyTimes();
         setField(writer, "injectedResponse", response);
 
         Viewable viewable = new Viewable("myview");
@@ -227,6 +229,7 @@ public class ViewableWriterTest {
         response.setHeader(anyString(), anyString());
         expectLastCall().anyTimes();
         expect(response.getCharacterEncoding()).andReturn("UTF-8").anyTimes();
+        expect(response.isCommitted()).andReturn(false).anyTimes();
         setField(writer, "injectedResponse", response);
 
         MultivaluedHashMap<String, Object> map = new MultivaluedHashMap<>();
@@ -271,6 +274,7 @@ public class ViewableWriterTest {
         response.setHeader(anyString(), anyString());
         expectLastCall().anyTimes();
         expect(response.getCharacterEncoding()).andReturn("UTF-8").anyTimes();
+        expect(response.isCommitted()).andReturn(false).anyTimes();
         setField(writer, "injectedResponse", response);
 
         MultivaluedHashMap<String, Object> map = new MultivaluedHashMap<>();
@@ -315,6 +319,7 @@ public class ViewableWriterTest {
         response.setHeader(anyString(), anyString());
         expectLastCall().anyTimes();
         expect(response.getCharacterEncoding()).andReturn("UTF-8").anyTimes();
+        expect(response.isCommitted()).andReturn(false).anyTimes();
         setField(writer, "injectedResponse", response);
 
         MultivaluedHashMap<String, Object> map = new MultivaluedHashMap<>();
@@ -339,6 +344,46 @@ public class ViewableWriterTest {
         assertEquals("text/plain;charset=UTF-8", contentTypes.get(0));
         assertEquals("text/plain;charset=UTF-8", contentTypes.get(1));
         assertEquals("text/plain;charset=UTF-8", map.getFirst(HttpHeaders.CONTENT_TYPE).toString());
+    }
+
+    @Test
+    public void testWriteToDoesNotCopyHeadersAgainAfterResponseIsCommitted() throws Exception {
+        ViewableWriter writer = new ViewableWriter();
+
+        ViewEngineFinder finder = configureWriter(writer);
+        ViewEngine viewEngine = EasyMock.createStrictMock(ViewEngine.class);
+        List<String> headerWrites = new ArrayList<>();
+
+        HttpServletResponse response = EasyMock.createMock(HttpServletResponse.class);
+        response.setContentType(anyString());
+        expectLastCall().anyTimes();
+        expect(response.getContentType()).andReturn("text/html;charset=UTF-8").anyTimes();
+        response.setHeader(anyString(), anyString());
+        expectLastCall().andAnswer(() -> {
+            headerWrites.add((String) EasyMock.getCurrentArguments()[0]);
+            return null;
+        }).anyTimes();
+        expect(response.getCharacterEncoding()).andReturn("UTF-8").anyTimes();
+        // the view engine commits the response while rendering
+        expect(response.isCommitted()).andReturn(true).anyTimes();
+        setField(writer, "injectedResponse", response);
+
+        MultivaluedHashMap<String, Object> map = new MultivaluedHashMap<>();
+        map.putSingle(HttpHeaders.CONTENT_TYPE, MediaType.TEXT_HTML_TYPE);
+        map.putSingle("X-Controller-Header", "Foobar");
+
+        Viewable viewable = new Viewable("myview");
+        viewable.setModels(new ModelsImpl());
+
+        expect(finder.find(anyObject())).andReturn(viewEngine);
+        viewEngine.processView((ViewEngineContext) anyObject());
+
+        replay(finder, viewEngine, response);
+        writer.writeTo(viewable, null, null, new Annotation[] {}, MediaType.TEXT_HTML_TYPE, map, null);
+        verify(finder, viewEngine, response);
+
+        // set once before rendering, but not again on the committed response
+        assertEquals(List.of("X-Controller-Header"), headerWrites);
     }
 
     private ViewEngineFinder configureWriter(ViewableWriter writer) throws Exception {
