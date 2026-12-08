@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2014-2015 Oracle and/or its affiliates. All rights reserved.
- * Copyright (c) 2018, 2019 Eclipse Krazo committers and contributors
+ * Copyright (c) 2018, 2026 Eclipse Krazo committers and contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -412,6 +412,19 @@ public class ViewableWriter implements MessageBodyWriter<jakarta.mvc.Viewable> {
                 responseWriter = new PrintWriter(new OutputStreamWriter(this.responseStream, characterEncoding));
             }
             return responseWriter;
+        }
+
+        /**
+         * Flushes what the view engine has written into the JAX-RS entity stream, without
+         * committing the servlet response. Committing it here would send the status line before
+         * the JAX-RS implementation writes the status of the response, so a view rendered with
+         * 400 or 404, for example by an exception mapper, would be sent with 200.
+         */
+        @Override
+        public void flushBuffer() throws IOException {
+            if (responseWriter != null) {
+                responseWriter.flush();
+            }
         }
     }
 }
