@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2014-2015 Oracle and/or its affiliates. All rights reserved.
- * Copyright (c) 2018, 2019 Eclipse Krazo committers and contributors
+ * Copyright (c) 2018, 2026 Eclipse Krazo committers and contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -37,8 +37,10 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.MultivaluedHashMap;
 import jakarta.ws.rs.ext.RuntimeDelegate;
+import java.io.ByteArrayOutputStream;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -384,6 +386,53 @@ public class ViewableWriterTest {
 
         // set once before rendering, but not again on the committed response
         assertEquals(List.of("X-Controller-Header"), headerWrites);
+    }
+
+    @Test
+    public void testFlushBufferDoesNotCommitServletResponse() throws Exception {
+        ViewableWriter writer = new ViewableWriter();
+
+        ViewEngineFinder finder = configureWriter(writer);
+        ViewEngine viewEngine = EasyMock.createStrictMock(ViewEngine.class);
+
+        // flushBuffer() is not expected: it would commit the response with the wrong status
+        HttpServletResponse response = EasyMock.createMock(HttpServletResponse.class);
+        response.setContentType(anyString());
+        expectLastCall().anyTimes();
+        expect(response.getContentType()).andReturn("text/html;charset=UTF-8").anyTimes();
+        response.setHeader(anyString(), anyString());
+        expectLastCall().anyTimes();
+        expect(response.getCharacterEncoding()).andReturn("UTF-8").anyTimes();
+        expect(response.isCommitted()).andReturn(false).anyTimes();
+        setField(writer, "injectedResponse", response);
+
+        MultivaluedHashMap<String, Object> map = new MultivaluedHashMap<>();
+        map.putSingle(HttpHeaders.CONTENT_TYPE, MediaType.TEXT_HTML_TYPE);
+
+        Viewable viewable = new Viewable("myview");
+        viewable.setModels(new ModelsImpl());
+
+        ByteArrayOutputStream entityStream = new ByteArrayOutputStream();
+        List<String> flushedBeforeReturn = new ArrayList<>();
+
+        expect(finder.find(anyObject())).andReturn(viewEngine);
+        viewEngine.processView((ViewEngineContext) anyObject());
+        expectLastCall().andAnswer(() -> {
+            // what the Thymeleaf view engine does when it is done
+            ViewEngineContext context = (ViewEngineContext) EasyMock.getCurrentArguments()[0];
+            HttpServletResponse viewResponse = context.getResponse(HttpServletResponse.class);
+            viewResponse.getWriter().write("Hello");
+            viewResponse.flushBuffer();
+            flushedBeforeReturn.add(entityStream.toString(StandardCharsets.UTF_8));
+            return null;
+        });
+
+        replay(finder, viewEngine, response);
+        writer.writeTo(viewable, null, null, new Annotation[] {}, MediaType.TEXT_HTML_TYPE, map, entityStream);
+        verify(finder, viewEngine, response);
+
+        assertEquals(List.of("Hello"), flushedBeforeReturn);
+        assertEquals("Hello", entityStream.toString(StandardCharsets.UTF_8));
     }
 
     private ViewEngineFinder configureWriter(ViewableWriter writer) throws Exception {
