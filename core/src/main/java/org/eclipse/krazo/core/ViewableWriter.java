@@ -51,6 +51,7 @@ import java.io.PrintWriter;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -147,6 +148,8 @@ public class ViewableWriter implements MessageBodyWriter<jakarta.mvc.Viewable> {
         // Find engine for this Viewable
         final ViewEngine engine = engineFinder.find(viewable);
         if (engine == null) {
+            // The ServerErrorException carries no entity, so JAX-RS implementations log it at most at FINE
+            LOGGER.severe(messages.get("NoViewEngine", Locale.ENGLISH, viewable));
             throw new ServerErrorException(messages.get("NoViewEngine", viewable), INTERNAL_SERVER_ERROR);
         }
 

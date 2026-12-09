@@ -48,10 +48,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.logging.Handler;
 import java.util.logging.Level;
 import java.util.logging.LogRecord;
-import java.util.logging.Logger;
 
 import static org.easymock.EasyMock.anyObject;
 import static org.easymock.EasyMock.anyString;
@@ -471,23 +469,16 @@ public class ViewableWriterTest {
         viewEngine.processView((ViewEngineContext) anyObject());
         expectLastCall().andThrow(failure);
 
-        List<LogRecord> records = new ArrayList<>();
-        Handler handler = new Handler() {
-            @Override public void publish(LogRecord record) { records.add(record); }
-            @Override public void flush() { }
-            @Override public void close() { }
-        };
-        Logger logger = Logger.getLogger(ViewableWriter.class.getName());
-        logger.addHandler(handler);
-
         replay(finder, viewEngine, response);
-        try {
-            writer.writeTo(viewable, null, null, new Annotation[] {}, MediaType.TEXT_HTML_TYPE, map, new ByteArrayOutputStream());
-            fail("Expected a ServerErrorException");
-        } catch (ServerErrorException e) {
-            assertSame(failure, e.getCause());
-        } finally {
-            logger.removeHandler(handler);
+        List<LogRecord> records;
+        try (LogCapture log = new LogCapture(ViewableWriter.class)) {
+            try {
+                writer.writeTo(viewable, null, null, new Annotation[] {}, MediaType.TEXT_HTML_TYPE, map, new ByteArrayOutputStream());
+                fail("Expected a ServerErrorException");
+            } catch (ServerErrorException e) {
+                assertSame(failure, e.getCause());
+            }
+            records = log.records();
         }
         verify(finder, viewEngine, response);
 
@@ -496,6 +487,43 @@ public class ViewableWriterTest {
         assertEquals(Level.SEVERE, record.getLevel());
         assertSame(failure, record.getThrown());
         assertTrue(record.getMessage(), record.getMessage().contains("'broken.ftl'"));
+    }
+
+    @Test
+    public void testNoViewEngineIsLogged() throws Exception {
+        ViewableWriter writer = new ViewableWriter();
+
+        ViewEngineFinder finder = configureWriter(writer);
+        setField(writer, "messages", new Messages());
+
+        HttpServletResponse response = EasyMock.createNiceMock(HttpServletResponse.class);
+        expect(response.getCharacterEncoding()).andReturn("UTF-8").anyTimes();
+        setField(writer, "injectedResponse", response);
+
+        MultivaluedHashMap<String, Object> map = new MultivaluedHashMap<>();
+        map.putSingle(HttpHeaders.CONTENT_TYPE, MediaType.TEXT_HTML_TYPE);
+
+        Viewable viewable = new Viewable("missing.nope");
+        viewable.setModels(new ModelsImpl());
+
+        expect(finder.find(anyObject())).andReturn(null);
+
+        replay(finder, response);
+        List<LogRecord> records;
+        try (LogCapture log = new LogCapture(ViewableWriter.class)) {
+            try {
+                writer.writeTo(viewable, null, null, new Annotation[] {}, MediaType.TEXT_HTML_TYPE, map, new ByteArrayOutputStream());
+                fail("Expected a ServerErrorException");
+            } catch (ServerErrorException e) {
+                assertEquals(500, e.getResponse().getStatus());
+            }
+            records = log.records();
+        }
+        verify(finder);
+
+        assertEquals(1, records.size());
+        assertEquals(Level.SEVERE, records.get(0).getLevel());
+        assertEquals("Unable to find suitable view engine for 'missing.nope'", records.get(0).getMessage());
     }
 
     private ViewEngineFinder configureWriter(ViewableWriter writer) throws Exception {
