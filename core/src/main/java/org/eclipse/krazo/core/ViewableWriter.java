@@ -51,6 +51,8 @@ import java.io.PrintWriter;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import static jakarta.ws.rs.core.Response.Status.INTERNAL_SERVER_ERROR;
 import static org.eclipse.krazo.util.HttpUtil.unwrapOriginalRequest;
@@ -72,6 +74,8 @@ import static org.eclipse.krazo.util.HttpUtil.unwrapOriginalResponse;
  */
 @Produces(MediaType.WILDCARD)
 public class ViewableWriter implements MessageBodyWriter<jakarta.mvc.Viewable> {
+
+    private static final Logger LOGGER = Logger.getLogger(ViewableWriter.class.getName());
 
     @Inject
     private Instance<Models> modelsInstance;
@@ -182,10 +186,19 @@ public class ViewableWriter implements MessageBodyWriter<jakarta.mvc.Viewable> {
             }
 
         } catch (ViewEngineException e) {
+            // The ServerErrorException carries no entity, so JAX-RS implementations log it at most at FINE
+            LOGGER.log(Level.SEVERE, e, () -> String.format("Unable to process view '%s' with %s",
+                                                            viewable.getView(), engineName(engine)));
             throw new ServerErrorException(INTERNAL_SERVER_ERROR, e);
         } finally {
             responseWrapper.getWriter().flush();
         }
+    }
+
+    private static String engineName(ViewEngine engine) {
+        Class<?> clazz = engine.getClass();
+        // Weld client proxies extend the bean class
+        return clazz.getName().endsWith("$$_WeldClientProxy") ? clazz.getSuperclass().getName() : clazz.getName();
     }
 
     private static MediaType buildMediaTypeWithCharset(MediaType mediaType) {
