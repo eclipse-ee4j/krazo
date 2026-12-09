@@ -32,8 +32,10 @@ import jakarta.ws.rs.core.HttpHeaders;
 import org.eclipse.krazo.engine.Viewable;
 import jakarta.mvc.engine.ViewEngine;
 import jakarta.mvc.engine.ViewEngineContext;
+import jakarta.mvc.engine.ViewEngineException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.ws.rs.ServerErrorException;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.MultivaluedHashMap;
 import jakarta.ws.rs.ext.RuntimeDelegate;
@@ -46,6 +48,10 @@ import java.util.Date;
 import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.logging.Handler;
+import java.util.logging.Level;
+import java.util.logging.LogRecord;
+import java.util.logging.Logger;
 
 import static org.easymock.EasyMock.anyObject;
 import static org.easymock.EasyMock.anyString;
@@ -56,7 +62,9 @@ import static org.easymock.EasyMock.replay;
 import static org.easymock.EasyMock.verify;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 /**
  * The JUnit tests for the ViewableWriter class.
@@ -433,6 +441,61 @@ public class ViewableWriterTest {
 
         assertEquals(List.of("Hello"), flushedBeforeReturn);
         assertEquals("Hello", entityStream.toString(StandardCharsets.UTF_8));
+    }
+
+    @Test
+    public void testViewEngineFailureIsLogged() throws Exception {
+        ViewableWriter writer = new ViewableWriter();
+
+        ViewEngineFinder finder = configureWriter(writer);
+        ViewEngine viewEngine = EasyMock.createStrictMock(ViewEngine.class);
+
+        HttpServletResponse response = EasyMock.createMock(HttpServletResponse.class);
+        response.setContentType(anyString());
+        expectLastCall().anyTimes();
+        expect(response.getContentType()).andReturn("text/html;charset=UTF-8").anyTimes();
+        response.setHeader(anyString(), anyString());
+        expectLastCall().anyTimes();
+        expect(response.getCharacterEncoding()).andReturn("UTF-8").anyTimes();
+        expect(response.isCommitted()).andReturn(false).anyTimes();
+        setField(writer, "injectedResponse", response);
+
+        MultivaluedHashMap<String, Object> map = new MultivaluedHashMap<>();
+        map.putSingle(HttpHeaders.CONTENT_TYPE, MediaType.TEXT_HTML_TYPE);
+
+        Viewable viewable = new Viewable("broken.ftl");
+        viewable.setModels(new ModelsImpl());
+
+        ViewEngineException failure = new ViewEngineException("The following has evaluated to null or missing");
+        expect(finder.find(anyObject())).andReturn(viewEngine);
+        viewEngine.processView((ViewEngineContext) anyObject());
+        expectLastCall().andThrow(failure);
+
+        List<LogRecord> records = new ArrayList<>();
+        Handler handler = new Handler() {
+            @Override public void publish(LogRecord record) { records.add(record); }
+            @Override public void flush() { }
+            @Override public void close() { }
+        };
+        Logger logger = Logger.getLogger(ViewableWriter.class.getName());
+        logger.addHandler(handler);
+
+        replay(finder, viewEngine, response);
+        try {
+            writer.writeTo(viewable, null, null, new Annotation[] {}, MediaType.TEXT_HTML_TYPE, map, new ByteArrayOutputStream());
+            fail("Expected a ServerErrorException");
+        } catch (ServerErrorException e) {
+            assertSame(failure, e.getCause());
+        } finally {
+            logger.removeHandler(handler);
+        }
+        verify(finder, viewEngine, response);
+
+        assertEquals(1, records.size());
+        LogRecord record = records.get(0);
+        assertEquals(Level.SEVERE, record.getLevel());
+        assertSame(failure, record.getThrown());
+        assertTrue(record.getMessage(), record.getMessage().contains("'broken.ftl'"));
     }
 
     private ViewEngineFinder configureWriter(ViewableWriter writer) throws Exception {
