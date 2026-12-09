@@ -77,24 +77,12 @@ public class BindingResultImpl implements BindingResult {
                 .collect(Collectors.collectingAndThen(Collectors.toSet(), Collections::unmodifiableSet));
     }
 
-    /**
-     * Returns {@code true} if there are any validation or binding errors.
-     * This is a convenience method equivalent to {@link #isFailed()}.
-     *
-     * @return {@code true} if there are errors, {@code false} otherwise
-     */
+    @Override
     public boolean hasErrors() {
         return isFailed();
     }
 
-    /**
-     * Returns {@code true} if there are any validation or binding errors for the specified parameter.
-     * This is a convenience method that checks if {@link #getErrors(String)} returns a non-empty set.
-     *
-     * @param param the parameter name
-     * @return {@code true} if there are errors for the parameter, {@code false} otherwise
-     * @throws NullPointerException if param is null
-     */
+    @Override
     public boolean hasErrors(String param) {
         return !getErrors(param).isEmpty();
     }
