@@ -43,6 +43,7 @@ import java.lang.reflect.Method;
 import java.net.URI;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
@@ -148,12 +149,12 @@ public class ViewResponseFilter implements ContainerResponseFilter {
                 }
 
             } else if (returnType == Void.TYPE) {
-                throw new ServerErrorException(messages.get("VoidControllerNoView", method), INTERNAL_SERVER_ERROR);
+                throw serverError("VoidControllerNoView", method);
             }
         } else {
             final String view = appendExtensionIfRequired(entity instanceof jakarta.mvc.Viewable viewable ? viewable.getView() : entity.toString());
             if (view == null) {
-                throw new ServerErrorException(messages.get("EntityToStringNull", method), INTERNAL_SERVER_ERROR);
+                throw serverError("EntityToStringNull", method);
             }
             responseContext.setEntity(new Viewable(view), null,
                     controllerMediaType(responseContext.getMediaType(), hasProduces(resourceInfo),
@@ -186,6 +187,15 @@ public class ViewResponseFilter implements ContainerResponseFilter {
                 dispatcher.fire(event);
             }
         }
+    }
+
+    /*
+     * The ServerErrorException carries no entity, so JAX-RS implementations log it at most at FINE.
+     * Log the mistake in the application here, in English whatever the request's locale.
+     */
+    private ServerErrorException serverError(String key, Method method) {
+        LOGGER.severe(messages.get(key, Locale.ENGLISH, method));
+        return new ServerErrorException(messages.get(key, method), INTERNAL_SERVER_ERROR);
     }
 
     private String appendExtensionIfRequired(String viewName) {
