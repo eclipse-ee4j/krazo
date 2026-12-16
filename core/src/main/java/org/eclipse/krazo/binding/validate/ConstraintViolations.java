@@ -64,6 +64,13 @@ public class ConstraintViolations {
         for (Path.Node node : violation.getPropertyPath()) {
             nodes.add(node);
         }
+
+        // a constraint on a container element, like List<@Size(max = 5) String>, belongs to the
+        // property or parameter declaring the container
+        while (nodes.size() > 1 && nodes.get(nodes.size() - 1).getKind() == ElementKind.CONTAINER_ELEMENT) {
+            nodes.remove(nodes.size() - 1);
+        }
+
         Path.Node lastNode = nodes.get(nodes.size() - 1);
 
         // the path refers to some property of the leaf bean
