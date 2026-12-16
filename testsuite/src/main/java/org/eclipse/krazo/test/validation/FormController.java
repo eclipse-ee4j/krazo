@@ -25,6 +25,7 @@ import jakarta.mvc.Models;
 import jakarta.mvc.binding.BindingResult;
 import jakarta.mvc.binding.ParamError;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Size;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.Response;
 
@@ -60,6 +61,18 @@ public class FormController {
     @Controller
     public Response formPost(@Valid @BeanParam FormDataBean form) {
         return FormSubmission.handle(form, br, error, models);
+    }
+
+    /**
+     * The constraint of the parameter isn't an MVC binding, so a violation must be handled like the
+     * Jakarta REST runtime does, and the controller must not be invoked.
+     */
+    @GET
+    @Path("search")
+    @Controller
+    public String search(@QueryParam("q") @Size(max = 5) String q) {
+        models.put("action", "form");
+        return "form.jsp";
     }
 
     @GET

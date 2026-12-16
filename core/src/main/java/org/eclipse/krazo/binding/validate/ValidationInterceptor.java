@@ -26,6 +26,7 @@ import jakarta.mvc.MvcContext;
 import jakarta.mvc.binding.MvcBinding;
 import jakarta.mvc.binding.ValidationError;
 import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
 import jakarta.validation.executable.ExecutableValidator;
@@ -79,15 +80,26 @@ public class ValidationInterceptor {
         Validator validator = validatorFactory.getValidator();
         ExecutableValidator executableValidator = validator.forExecutables();
 
+        Set<ConstraintViolation<Object>> unhandledViolations = new LinkedHashSet<>();
+
         // validate controller property parameters
-        processViolations(ctx,
+        unhandledViolations.addAll(processViolations(ctx,
                 validator.validate(resource)
-        );
+        ));
 
         // validate controller method parameters
-        processViolations(ctx,
+        unhandledViolations.addAll(processViolations(ctx,
                 executableValidator.validateParameters(resource, method, ctx.getParameters())
-        );
+        ));
+
+        // Violations of constraints without @MvcBinding are not reported via the BindingResult. As the native
+        // validation of the Jakarta REST runtime is disabled for controllers, we must fail here just like it
+        // would do, so that the controller is never invoked with invalid input.
+        if (!unhandledViolations.isEmpty()) {
+            log.log(Level.FINE, "Rejecting invocation due to {0} constraint violations without @MvcBinding",
+                    unhandledViolations.size());
+            throw new ConstraintViolationException(unhandledViolations);
+        }
 
         // execute method
         Object result = ctx.proceed();
@@ -101,11 +113,18 @@ public class ValidationInterceptor {
 
     }
 
-    private void processViolations(InvocationContext ctx, Set<ConstraintViolation<Object>> violations) {
+    /**
+     * Adds violations of constraints on elements annotated with {@link MvcBinding} to the {@link BindingResultImpl}
+     * and returns all remaining violations, which the caller has to handle.
+     */
+    private Set<ConstraintViolation<Object>> processViolations(InvocationContext ctx,
+                                                               Set<ConstraintViolation<Object>> violations) {
+
+        Set<ConstraintViolation<Object>> unhandledViolations = new LinkedHashSet<>();
 
         // nothing to do in this case
         if (violations.isEmpty()) {
-            return;
+            return unhandledViolations;
         }
 
         log.log(Level.FINE, "Validation found {0} constraint violations...", violations.size());
@@ -138,6 +157,11 @@ public class ValidationInterceptor {
 
             }
 
+            // plain Bean Validation constraints which are not handled by MVC binding
+            else {
+                unhandledViolations.add(violation);
+            }
+
         }
 
         // update BindingResult
@@ -145,6 +169,8 @@ public class ValidationInterceptor {
             log.log(Level.FINE, "Adding {0} validation errors to binding result", validationErrors.size());
             bindingResult.addValidationErrors(validationErrors);
         }
+
+        return unhandledViolations;
 
     }
 
