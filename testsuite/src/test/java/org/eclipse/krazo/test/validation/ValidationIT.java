@@ -101,6 +101,22 @@ public class ValidationIT {
         assertInvalidSubmission(VALIDATE_ON_EXECUTION_FORM);
     }
 
+    @Test
+    public void testConstraintWithoutMvcBindingOk() throws Exception {
+        final Page page = webClient.getPage(baseURL + "validation/form/search?q=abc");
+
+        assertEquals(page.getWebResponse().getContentAsString(), 200, page.getWebResponse().getStatusCode());
+    }
+
+    @Test
+    public void testConstraintWithoutMvcBindingFail() throws Exception {
+        final Page page = webClient.getPage(baseURL + "validation/form/search?q=toolongvalue");
+
+        // the violation is not reported in BindingResult, so the request must be rejected
+        // like the Jakarta REST runtime does, instead of invoking the controller
+        assertEquals(page.getWebResponse().getContentAsString(), 400, page.getWebResponse().getStatusCode());
+    }
+
     /**
      * Open Liberty doesn't expose the RESTEasy validation SPI to applications, so Krazo cannot stop
      * RESTEasy from validating controller methods there. Controllers need
