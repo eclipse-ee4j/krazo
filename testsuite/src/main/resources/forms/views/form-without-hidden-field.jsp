@@ -6,6 +6,7 @@
 </head>
 <body>
 <form id="form" action="forms" method="post">
+    <input type="hidden" name="${mvc.csrf.name}" value="${mvc.csrf.token}"/>
     <input type="submit" name="submit" value="Click here"/>
 </form>
 </body>
