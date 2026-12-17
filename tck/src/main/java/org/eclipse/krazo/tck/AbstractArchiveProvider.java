@@ -52,6 +52,10 @@ public abstract class AbstractArchiveProvider implements BaseArchiveProvider {
 
     }
 
+    protected MavenRemoteRepository getSnapshotRepository() {
+        return sonatypeRepo;
+    }
+
     protected File[] resolveMvcSpecJar() {
 
         // Get this one from the local repo, central or the snapshot report

@@ -251,6 +251,113 @@
             </dependencies>
         </profile>
 
+        <!-- Run TCK against Apache Tomcat -->
+        <profile>
+            <id>tck-tomcat</id>
+            <activation>
+                <property>
+                    <name>tck-env</name>
+                    <value>tomcat</value>
+                </property>
+            </activation>
+            <properties>
+                <tomcat.home>${project.build.directory}/tomcat</tomcat.home>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-dependency-plugin</artifactId>
+                        <version>${maven-dependency-plugin.version}</version>
+                        <executions>
+                            <execution>
+                                <id>unpack-tomcat</id>
+                                <phase>process-test-resources</phase>
+                                <goals>
+                                    <goal>unpack</goal>
+                                </goals>
+                                <configuration>
+                                    <artifactItems>
+                                        <artifactItem>
+                                            <groupId>org.apache.tomcat</groupId>
+                                            <artifactId>tomcat</artifactId>
+                                            <version>${tomcat.version}</version>
+                                            <type>zip</type>
+                                            <outputDirectory>${project.build.directory}</outputDirectory>
+                                            <!-- Snapshots unpack to apache-tomcat-<version>-dev -->
+                                            <fileMappers>
+                                                <org.codehaus.plexus.components.io.filemappers.RegExpFileMapper>
+                                                    <pattern>^apache-tomcat-[^/]+/</pattern>
+                                                    <replacement>tomcat/</replacement>
+                                                </org.codehaus.plexus.components.io.filemappers.RegExpFileMapper>
+                                            </fileMappers>
+                                        </artifactItem>
+                                    </artifactItems>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-resources-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>configure-tomcat</id>
+                                <phase>process-test-resources</phase>
+                                <goals>
+                                    <goal>copy-resources</goal>
+                                </goals>
+                                <configuration>
+                                    <outputDirectory>${tomcat.home}/conf</outputDirectory>
+                                    <overwrite>true</overwrite>
+                                    <resources>
+                                        <resource>
+                                            <directory>src/test/resources/tomcat</directory>
+                                        </resource>
+                                    </resources>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <dependenciesToScan>jakarta.mvc.tck:mvc-tck-tests</dependenciesToScan>
+                            <systemPropertyVariables>
+                                <arquillian.launch>tomcat-managed</arquillian.launch>
+                                <tomcat.home>${tomcat.home}</tomcat.home>
+                                <krazo.version>${project.version}</krazo.version>
+                                <ee.jakarta.tck.mvc.api.BaseArchiveProvider>
+                                    org.eclipse.krazo.tck.tomcat.TomcatArchiveProvider
+                                </ee.jakarta.tck.mvc.api.BaseArchiveProvider>
+                            </systemPropertyVariables>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+            <dependencies>
+                <dependency>
+                    <groupId>org.jboss.arquillian.container</groupId>
+                    <artifactId>arquillian-tomcat-managed-10</artifactId>
+                    <version>${arquillian-tomcat.version}</version>
+                    <scope>test</scope>
+                </dependency>
+            </dependencies>
+            <repositories>
+                <!-- Tomcat 12 is only available as snapshots so far -->
+                <repository>
+                    <id>apache-snapshots</id>
+                    <url>https://repository.apache.org/content/groups/snapshots</url>
+                    <releases>
+                        <enabled>false</enabled>
+                    </releases>
+                    <snapshots>
+                        <enabled>true</enabled>
+                    </snapshots>
+                </repository>
+            </repositories>
+        </profile>
+
 <!--         Run TCK against Open Liberty -->
         <profile>
             <id>tck-liberty</id>

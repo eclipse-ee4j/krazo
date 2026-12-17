@@ -70,6 +70,20 @@
     </container>
 
     <!--
+        https://github.com/arquillian/arquillian-container-tomcat
+    -->
+    <container qualifier="tomcat-managed">
+        <configuration>
+            <property name="catalinaHome">${tomcat.home}</property>
+            <property name="catalinaBase">${tomcat.home}</property>
+            <property name="user">arquillian</property>
+            <property name="pass">arquillian</property>
+            <property name="bindHttpPort">8080</property>
+            <property name="startupTimeoutInSeconds">120</property>
+        </configuration>
+    </container>
+
+    <!--
         https://developer.ibm.com/wasdev/docs/getting-started-liberty-arquillian/
     -->
     <container qualifier="liberty">
