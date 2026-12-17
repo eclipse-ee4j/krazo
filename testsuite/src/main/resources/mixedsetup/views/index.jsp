@@ -13,6 +13,8 @@
 	<label for="content">Content</label>
 	<input id="content" type="text" name="content">
 	<br/>
+	<input type="hidden" name="${mvc.csrf.name}"
+                value="${mvc.csrf.token}"/>
 	<input type="submit" name="submit" value="Submit">
 </form>
 </body>

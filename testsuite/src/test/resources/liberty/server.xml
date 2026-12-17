@@ -5,6 +5,7 @@
     <featureManager>
         <platform>jakartaee-11.0</platform>
         <feature>restfulWS</feature>
+        <feature>jsonb</feature>
         <feature>cdi</feature>
         <feature>servlet</feature>
         <feature>validation</feature>

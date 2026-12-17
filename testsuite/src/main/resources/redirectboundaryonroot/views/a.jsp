@@ -10,10 +10,14 @@
 <p id="result">${redirectBeanValue}</p>
 
 <form name="toAForm" action="${mvc.basePath}/a/toA" method="post">
+    <input type="hidden" name="${mvc.csrf.name}"
+                value="${mvc.csrf.token}"/>
     <button name="submit">Submit</button>
 </form>
 
 <form name="toBForm" action="${mvc.basePath}/a/toB" method="post">
+    <input type="hidden" name="${mvc.csrf.name}"
+                value="${mvc.csrf.token}"/>
     <button name="submit">Submit</button>
 </form>
 </body>
