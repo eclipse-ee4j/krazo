@@ -30,6 +30,14 @@ pipeline {
       }
     }
 
+    stage("Integration tests") {
+      steps {
+        withMaven() {
+          sh "mvn -Psnapshots,testsuite-liberty-managed verify -DversionUpdateCheckSkip -Ddash.skip"
+        }
+      }
+    }
+
     stage("TCK on Open Liberty") {
       steps {
         withMaven() {
