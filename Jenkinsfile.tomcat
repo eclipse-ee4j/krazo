@@ -1,0 +1,63 @@
+// Runs the Jakarta MVC TCK against Apache Tomcat with krazo-tomcat.
+// The tck-tomcat profile downloads Tomcat, adds the manager user from
+// tck/src/test/resources/tomcat and starts it through the managed Arquillian container.
+// Tomcat 12 only exists as nightly snapshots so far, so the version under test changes from run to run.
+pipeline {
+  agent any
+
+  tools {
+    maven "apache-maven-latest"
+    jdk "temurin-jdk21-latest"
+  }
+
+//  environment {
+//    TOMCAT_VERSION = "12.0.0-M1-SNAPSHOT"
+//  }
+
+  stages {
+    stage("Compile") {
+      steps {
+        withMaven() {
+          sh "mvn -U -Psnapshots compile"
+        }
+      }
+    }
+
+    stage("Unit Tests & install") {
+      steps {
+        withMaven() {
+          sh "mvn -Psnapshots install"
+        }
+      }
+    }
+
+    // Uses tomcat.version from the POM unless the job sets TOMCAT_VERSION
+    stage("TCK on Apache Tomcat") {
+      steps {
+        withMaven() {
+          sh '''
+            mvn -U -Psnapshots -pl tck -DversionUpdateCheckSkip -Ddash.skip -Dtck-env=tomcat \
+                ${TOMCAT_VERSION:+-Dtomcat.version=$TOMCAT_VERSION} -Dmaven.test.failure.ignore=true verify
+          '''
+        }
+      }
+    }
+
+    // Test failures make the build unstable instead of failing it, so this stage always runs
+    stage("TCK Results") {
+      steps {
+        withMaven() {
+          // Name the Tomcat build that ran: a snapshot only says 12.0.0-M1-dev
+          sh '''
+            TOMCAT_HOME=tck/target/tomcat
+            SERVER_INFO="$(java -cp "$TOMCAT_HOME/lib/catalina.jar:$TOMCAT_HOME/bin/tomcat-juli.jar" org.apache.catalina.util.ServerInfo)"
+            SERVER_VERSION="$(echo "$SERVER_INFO" | sed -n "s|^Server version: *Apache Tomcat/||p")"
+            SERVER_BUILT="$(echo "$SERVER_INFO" | sed -n "s|^Server built: *||p")"
+            MAVEN_ARGS=-Psnapshots tck/tck-results.sh "Apache Tomcat $SERVER_VERSION (built $SERVER_BUILT)"
+          '''
+        }
+        archiveArtifacts artifacts: "tck/target/TCK-Results.md"
+      }
+    }
+  }
+}
