@@ -472,6 +472,25 @@
             -->
             <dependencyManagement>
                 <dependencies>
+                    <!-- krazo-parent manages these at the Jersey version Krazo is built with -->
+                    <dependency>
+                        <groupId>org.glassfish.jersey.core</groupId>
+                        <artifactId>jersey-common</artifactId>
+                        <version>${tomcat.jersey.version}</version>
+                        <scope>compile</scope>
+                    </dependency>
+                    <dependency>
+                        <groupId>org.glassfish.jersey.core</groupId>
+                        <artifactId>jersey-server</artifactId>
+                        <version>${tomcat.jersey.version}</version>
+                        <scope>compile</scope>
+                    </dependency>
+                    <dependency>
+                        <groupId>org.glassfish.jersey.core</groupId>
+                        <artifactId>jersey-client</artifactId>
+                        <version>${tomcat.jersey.version}</version>
+                        <scope>compile</scope>
+                    </dependency>
                     <dependency>
                         <groupId>jakarta.ws.rs</groupId>
                         <artifactId>jakarta.ws.rs-api</artifactId>
