@@ -74,6 +74,11 @@ public class HelloController {
     <h3>Apache Tomcat <span class="krazo-tag krazo-tag-new">4.1 preview</span></h3>
     <p>Everything in one dependency, <code>krazo-tomcat</code></p>
   </a>
+  <a class="krazo-tile krazo-tile-preview" href="{{ '/downloads/#eclipse-jetty' | relative_url }}">
+    <i class="fa fa-flask"></i>
+    <h3>Eclipse Jetty <span class="krazo-tag krazo-tag-new">4.1 preview</span></h3>
+    <p>Everything in one dependency, <code>krazo-jetty</code></p>
+  </a>
 </div>
 </section>
 

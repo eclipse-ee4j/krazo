@@ -80,6 +80,7 @@ The dependencies depend on your runtime. These are the runtimes the Jakarta MVC 
 | [WildFly](#wildfly) | WildFly Preview 42.0.0.Final | `krazo-resteasy` | <span class="krazo-tck-pass"><i class="fa fa-check"></i> 167/167</span> |
 | [Open Liberty](#open-liberty) | 26.0.0.11 | `krazo-resteasy` | <span class="krazo-tck-partial"><i class="fa fa-exclamation-circle"></i> 159/167</span> |
 | [Apache Tomcat](#apache-tomcat) <span class="krazo-tag krazo-tag-new">New</span> | 12.0.0-M1 snapshots | `krazo-tomcat` | <span class="krazo-tck-pass"><i class="fa fa-check"></i> 167/167</span> |
+| [Eclipse Jetty](#eclipse-jetty) <span class="krazo-tag krazo-tag-new">New</span> | 12.1.16, ee11 environment | `krazo-jetty` | <span class="krazo-tck-pass"><i class="fa fa-check"></i> 167/167</span> |
 {: .table .table-striped}
 
 #### Eclipse GlassFish {#eclipse-glassfish}
@@ -151,6 +152,25 @@ Weld, Hibernate Validator and JSTL.
 
 Add a `beans.xml` to `WEB-INF`. The
 [Apache Tomcat chapter](https://github.com/eclipse-ee4j/krazo/blob/main/documentation/src/main/asciidoc/_tomcat.adoc)
+of the documentation for 4.1.0 describes the setup.
+
+#### Eclipse Jetty <span class="krazo-tag krazo-tag-new">New</span> {#eclipse-jetty}
+
+Tested with Jetty 12.1.16. Jetty has no Jakarta EE 12 environment yet, so Krazo runs in the `ee11` environment of
+Jetty 12.1, and `krazo-jetty` brings the Jakarta EE 11 versions of the libraries. Jetty provides neither Jakarta REST
+nor CDI. `krazo-jetty` brings them with Jakarta MVC and Krazo: Eclipse Jersey, Weld, Hibernate Validator and JSTL.
+
+```
+<dependency>
+  <groupId>org.eclipse.krazo</groupId>
+  <artifactId>krazo-jetty</artifactId>
+  <version>4.1.0-SNAPSHOT</version>
+</dependency>
+```
+
+Enable the Jetty modules `ee11-deploy`, `ee11-annotations`, `ee11-apache-jsp` and `ee11-cdi`, and add a `beans.xml`
+to `WEB-INF`. The
+[Eclipse Jetty chapter](https://github.com/eclipse-ee4j/krazo/blob/main/documentation/src/main/asciidoc/_jetty.adoc)
 of the documentation for 4.1.0 describes the setup.
 
 <a class="krazo-back-to-top" href="#downloads"><i class="fa fa-arrow-up"></i> Back to top</a>
