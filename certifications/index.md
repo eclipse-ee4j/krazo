@@ -49,5 +49,5 @@ the Jakarta MVC Technology Compatibility Kit (TCK). As the
 ## Preview: Jakarta MVC {{ site.data.preview.mvc }}
 
 {{ site.data.preview.name }} runs the Jakarta MVC {{ site.data.preview.mvc }} TCK, which is still in development, on
-GlassFish, WildFly, Open Liberty and Apache Tomcat. These runs are not a certification. The
+GlassFish, WildFly, Open Liberty, Apache Tomcat and Eclipse Jetty. These runs are not a certification. The
 [preview section of the downloads page]({{ '/downloads/#preview' | relative_url }}) lists the results for each runtime.
