@@ -43,7 +43,7 @@ pipeline {
         withMaven() {
           sh "MAVEN_ARGS=-Psnapshots tck/tck-results.sh \"WildFly Preview ${WILDFLY_VERSION}\""
         }
-        archiveArtifacts artifacts: "tck/target/TCK-Results.md"
+        archiveArtifacts artifacts: "tck/target/TCK-Results*.md"
       }
     }
   }

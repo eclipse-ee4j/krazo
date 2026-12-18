@@ -56,7 +56,7 @@ pipeline {
         withMaven() {
           sh "MAVEN_ARGS=-Psnapshots tck/tck-results.sh \"Eclipse GlassFish ${GLASSFISH_VERSION}\""
         }
-        archiveArtifacts artifacts: "tck/target/TCK-Results.md"
+        archiveArtifacts artifacts: "tck/target/TCK-Results*.md"
       }
     }
   }

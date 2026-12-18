@@ -17,23 +17,46 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-# Generates tck/target/TCK-Results.md from the Surefire reports of a TCK run, in the format of
+# Generates the TCK results summary from the Surefire reports of a TCK run, in the format of
 # https://eclipse-ee4j.github.io/krazo/certifications/jakarta-mvc/3.0/TCK-Results.html
 #
-# Usage: tck/tck-results.sh "<runtime name and version>"
-#   e.g. tck/tck-results.sh "Eclipse GlassFish 8.0.5"
+# Usage: tck/tck-results.sh "<runtime name and version>" [<results file name>]
+#   e.g. tck/tck-results.sh "Eclipse GlassFish 8.0.5" TCK-Results-4.0.5.md
+#
+# The summary is written to tck/target/<results file name>. The name is also the one it gets on the
+# website, so it sets the public URL in the summary: certifications/jakarta-mvc/<spec>/<name>.html.
+# It defaults to TCK-Results-<Krazo version>.md. Pick a name that no published results use yet.
 #
 # The TCK zip is downloaded to compute its SHA-256 fingerprint. Set TCK_URL to override its
 # default location: https://download.eclipse.org/jakartaee/mvc/<spec>/jakarta-mvc-tck-<tck>.zip
 
 set -euo pipefail
 
-RUNTIME="${1:?Usage: $0 \"<runtime name and version>\"}"
+USAGE="Usage: $0 \"<runtime name and version>\" [<results file name>]"
+RUNTIME="${1:?$USAGE}"
+RESULTS_NAME="${2:-}"
+
+# The name is a file in tck/target and a page of the website
+if [ -n "$RESULTS_NAME" ]; then
+    case "$RESULTS_NAME" in
+        */* | .* | *[!A-Za-z0-9._-]*)
+            echo "The results file name must be a plain file name, such as TCK-Results-4.0.5.md: $RESULTS_NAME" >&2
+            echo "$USAGE" >&2
+            exit 1
+            ;;
+        *.md)
+            ;;
+        *)
+            echo "The results file name must end with .md: $RESULTS_NAME" >&2
+            echo "$USAGE" >&2
+            exit 1
+            ;;
+    esac
+fi
 
 TCK_DIR="$(cd "$(dirname "$0")" && pwd)"
 TARGET="$TCK_DIR/target"
 REPORT="$TARGET/site/surefire-report.html"
-RESULTS="$TARGET/TCK-Results.md"
 
 cd "$TCK_DIR"
 
@@ -58,6 +81,9 @@ SPEC_VERSION="$(evaluate spec.version)"
 TCK_VERSION="$(evaluate tck.version)"
 SPEC="$(echo "$SPEC_VERSION" | cut -d. -f1,2)"
 
+RESULTS_NAME="${RESULTS_NAME:-TCK-Results-${KRAZO_VERSION}.md}"
+RESULTS="$TARGET/$RESULTS_NAME"
+
 TCK_URL="${TCK_URL:-https://download.eclipse.org/jakartaee/mvc/${SPEC}/jakarta-mvc-tck-${TCK_VERSION}.zip}"
 if curl -sfL -o "$TARGET/jakarta-mvc-tck.zip" "$TCK_URL"; then
     if command -v sha256sum > /dev/null; then
@@ -73,7 +99,7 @@ fi
 JAVA="${JAVA_HOME:+$JAVA_HOME/bin/}java"
 JAVA_RUNTIME="$("$JAVA" -version 2>&1 | grep 'Runtime Environment' | head -1)"
 JAVA_VM="$("$JAVA" -version 2>&1 | grep 'VM' | head -1)"
-PUBLIC_URL="https://eclipse-ee4j.github.io/krazo/certifications/jakarta-mvc/${SPEC}/TCK-Results.html"
+PUBLIC_URL="https://eclipse-ee4j.github.io/krazo/certifications/jakarta-mvc/${SPEC}/${RESULTS_NAME%.md}.html"
 
 {
 cat <<EOF
