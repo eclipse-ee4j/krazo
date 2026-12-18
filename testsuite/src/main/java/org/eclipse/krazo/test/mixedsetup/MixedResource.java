@@ -24,7 +24,14 @@ import jakarta.mvc.Models;
 import jakarta.mvc.UriRef;
 import jakarta.mvc.binding.BindingResult;
 import jakarta.validation.Valid;
-import jakarta.ws.rs.*;
+import jakarta.validation.executable.ExecutableType;
+import jakarta.validation.executable.ValidateOnExecution;
+import jakarta.ws.rs.BeanParam;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
@@ -59,6 +66,11 @@ public class MixedResource {
     @UriRef("create")
     @Controller
     @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
+    // disable default Jakarta Validation execution to avoid RESTEasy
+    // returning the request with 400 - Bad Request before Krazo could
+    // handle the binding errors. Should only be necessary until
+    // OpenLiberty has implemented a solution to https://github.com/OpenLiberty/open-liberty/issues/36443.
+    @ValidateOnExecution(type = ExecutableType.NONE)
     public String createMvc(@Valid @BeanParam TodoForm form) {
         if (bindingResult.isFailed()) {
             models.put("validationPerformed", true);

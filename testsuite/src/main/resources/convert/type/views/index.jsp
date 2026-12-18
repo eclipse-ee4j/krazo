@@ -9,6 +9,8 @@
     <form id="form" action="converter" method="post" accept-charset="utf-8">
         <input type="hidden" name="${mvc.csrf.name}" value="${mvc.csrf.token}"/>
         <input type="text" name="number" value="1000.0"/>
+        <input type="hidden" name="${mvc.csrf.name}"
+                value="${mvc.csrf.token}"/>
         <input type="submit" name="submit" value="Click here"/>
     </form>
 </body>

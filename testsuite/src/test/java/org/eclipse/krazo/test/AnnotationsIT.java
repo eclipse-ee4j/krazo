@@ -16,7 +16,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package org.eclipse.krazo.test.annotations;
+package org.eclipse.krazo.test;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;

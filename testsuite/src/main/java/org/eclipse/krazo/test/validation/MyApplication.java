@@ -20,10 +20,6 @@ package org.eclipse.krazo.test.validation;
 import jakarta.ws.rs.ApplicationPath;
 import jakarta.ws.rs.core.Application;
 
-import java.util.HashMap;
-import java.util.Map;
-
-
 @ApplicationPath("validation")
 public class MyApplication extends Application {
 }

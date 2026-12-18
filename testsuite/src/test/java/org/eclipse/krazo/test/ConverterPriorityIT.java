@@ -1,11 +1,10 @@
-package org.eclipse.krazo.test.convert;
+package org.eclipse.krazo.test;
 
 import com.gargoylesoftware.htmlunit.WebClient;
 import com.gargoylesoftware.htmlunit.html.HtmlForm;
 import com.gargoylesoftware.htmlunit.html.HtmlPage;
 import com.gargoylesoftware.htmlunit.html.HtmlSubmitInput;
 import org.eclipse.krazo.binding.convert.MvcConverter;
-import org.eclipse.krazo.test.convert.annotations.AnnotationDrivenConverter;
 import org.eclipse.krazo.test.convert.type.AnswerToAllDoubleConverter;
 import org.eclipse.krazo.test.util.WebArchiveBuilder;
 import org.jboss.arquillian.container.test.api.Deployment;
@@ -23,21 +22,21 @@ import java.nio.file.Paths;
 import static org.junit.Assert.assertEquals;
 
 @RunWith(Arquillian.class)
-public class AnnotationDrivenConverterIT {
+public class ConverterPriorityIT {
 
-    private static final String RESOURCES = "src/main/resources/convert/annotations";
+    private static final String RESOURCES = "src/main/resources/convert/type";
 
-    @Deployment(testable = false, name = "convert-annotations")
+    @Deployment(testable = false, name = "convert-type")
     public static WebArchive createDeployment() {
         return new WebArchiveBuilder()
-            .addPackage("org.eclipse.krazo.test.convert.annotations")
+            .addPackage("org.eclipse.krazo.test.convert.type")
             .addView(Paths.get(RESOURCES)
                          .resolve("views/index.jsp")
                          .toFile(), "index.jsp")
             .addView(Paths.get(RESOURCES)
                          .resolve("views/result.jsp")
                          .toFile(), "result.jsp")
-            .addService(MvcConverter.class, AnnotationDrivenConverter.class)
+            .addService(MvcConverter.class, AnswerToAllDoubleConverter.class)
             .addBeansXml()
             .build();
     }
@@ -63,7 +62,7 @@ public class AnnotationDrivenConverterIT {
 
     @Test
     public void testCorrectCustomConverterIsUsedForDoubleValue() throws Exception {
-        final HtmlPage page1 = webClient.getPage(baseURL + "resources/converter-annotations");
+        final HtmlPage page1 = webClient.getPage(baseURL + "resources/converter");
         final HtmlForm form = (HtmlForm) page1.getElementById("form");
         final HtmlSubmitInput button = form.getInputByName("submit");
 

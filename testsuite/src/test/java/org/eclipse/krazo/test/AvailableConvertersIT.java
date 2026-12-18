@@ -1,4 +1,4 @@
-package org.eclipse.krazo.test.convert;
+package org.eclipse.krazo.test;
 
 import static org.junit.Assert.assertTrue;
 
