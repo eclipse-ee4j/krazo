@@ -2,6 +2,14 @@
 # report is relative to certifications/jakarta-mvc/. label is the short form used on the downloads page.
 - mvc: "3.0"
   krazo: 4.0.5
+  runtime: WildFly Preview 42.0.1.Final
+  label: WildFly 42, Java 21
+  java: Java 21
+  tck: 3.0.1
+  tests: 135
+  report: 3.0/TCK-Results-RESTEasy-4.0.5.html
+- mvc: "3.0"
+  krazo: 4.0.5
   runtime: Eclipse GlassFish 8.0.5
   label: GlassFish 8, Java 21
   java: Java 21
