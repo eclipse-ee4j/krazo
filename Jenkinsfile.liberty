@@ -14,6 +14,16 @@ pipeline {
 //  }
 
   stages {
+    stage("Open Liberty version") {
+      steps {
+        script {
+          // Beta releases, such as 26.0.0.12-beta, are published under their own group id
+          env.LIBERTY_GROUP_ID = env.LIBERTY_VERSION?.endsWith("-beta") ? "io.openliberty.beta" : "io.openliberty"
+        }
+        echo "Testing with ${env.LIBERTY_GROUP_ID}:openliberty-runtime:${env.LIBERTY_VERSION}"
+      }
+    }
+
     stage("Compile") {
       steps {
         withMaven() {
@@ -33,7 +43,7 @@ pipeline {
     stage("Integration tests") {
       steps {
         withMaven() {
-          sh "mvn -Psnapshots,testsuite-liberty-managed verify -DversionUpdateCheckSkip -Ddash.skip"
+          sh "mvn -Psnapshots,testsuite-liberty-managed verify -DversionUpdateCheckSkip -Ddash.skip -Dliberty.groupId=${LIBERTY_GROUP_ID} -Dliberty.version=${LIBERTY_VERSION}"
         }
       }
     }
@@ -41,7 +51,7 @@ pipeline {
     stage("TCK on Open Liberty") {
       steps {
         withMaven() {
-          sh "mvn -Psnapshots -pl tck -DversionUpdateCheckSkip -Ddash.skip -Dtck-env=liberty -Dliberty.version=${LIBERTY_VERSION} -Dmaven.test.failure.ignore=true verify"
+          sh "mvn -Psnapshots -pl tck -DversionUpdateCheckSkip -Ddash.skip -Dtck-env=liberty -Dliberty.groupId=${LIBERTY_GROUP_ID} -Dliberty.version=${LIBERTY_VERSION} -Dmaven.test.failure.ignore=true verify"
         }
       }
     }

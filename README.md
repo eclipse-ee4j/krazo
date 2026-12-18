@@ -16,7 +16,7 @@ The following sections describe how you test Eclipse Krazo against them. At the 
 
 - Glassfish 8.x.x
 - WildFly 27.x.x
-- OpenLiberty 22.* Beta
+- OpenLiberty 26.x, including beta releases
 - Apache Tomcat 12 (snapshots, with `krazo-tomcat`)
 
 ### Preconditions
@@ -39,7 +39,10 @@ To run the Krazo testsuite with WildFly, you need to run `testsuite-wildfly-mana
 
 ### OpenLiberty
 To run the Krazo testsuite with OpenLiberty, you just need to run `mvn verify -P testsuite-liberty-managed`. Maven
-will download and configure an instance of OpenLiberty for you.
+will download and configure an instance of OpenLiberty for you. The version is set by the `liberty.version` property.
+Beta releases are published under their own group id, so set `liberty.groupId` as well to test one, for example
+`mvn verify -P testsuite-liberty-managed -Dliberty.version=26.0.0.12-beta -Dliberty.groupId=io.openliberty.beta`.
+The same properties apply to the TCK with `-Dtck-env=liberty`.
 
 ### Apache Tomcat
 To run the Krazo testsuite with Apache Tomcat, run `mvn verify -P testsuite-tomcat-managed` in the `testsuite` package.

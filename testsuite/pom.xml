@@ -396,6 +396,8 @@
             <properties>
                 <skipITs>false</skipITs>
                 <liberty.version>26.0.0.11</liberty.version>
+                <!-- Beta releases, such as 26.0.0.12-beta, are published as io.openliberty.beta -->
+                <liberty.groupId>io.openliberty</liberty.groupId>
             </properties>
 
             <dependencies>
@@ -421,7 +423,7 @@
                             <skip>${skipTests}</skip>
                             <serverName>defaultServer</serverName>
                             <assemblyArtifact>
-                                <groupId>io.openliberty</groupId>
+                                <groupId>${liberty.groupId}</groupId>
                                 <artifactId>openliberty-runtime</artifactId>
                                 <version>${liberty.version}</version>
                                 <type>zip</type>
