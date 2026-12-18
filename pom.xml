@@ -80,6 +80,17 @@
         <tomcat.jakarta.validation-api.version>3.1.1</tomcat.jakarta.validation-api.version>
         <tomcat.jstl-api.version>3.0.2</tomcat.jstl-api.version>
         <tomcat.jstl.version>3.0.1</tomcat.jstl.version>
+        <arquillian-jetty.version>2.0.1.Final</arquillian-jetty.version>
+        <!-- Eclipse Jetty the testsuite and TCK run on, in its ee11 environment -->
+        <jetty.version>12.1.16</jetty.version>
+        <!-- Libraries krazo-jetty brings to an application on Eclipse Jetty (Jakarta EE 11) -->
+        <jetty.jersey.version>4.0.3</jetty.jersey.version>
+        <jetty.jakarta.ws.rs-api.version>4.0.0</jetty.jakarta.ws.rs-api.version>
+        <jetty.weld.version>6.0.5.Final</jetty.weld.version>
+        <jetty.hibernate-validator.version>9.2.0.Final</jetty.hibernate-validator.version>
+        <jetty.jakarta.validation-api.version>3.1.1</jetty.jakarta.validation-api.version>
+        <jetty.jstl-api.version>3.0.2</jetty.jstl-api.version>
+        <jetty.jstl.version>3.0.1</jetty.jstl.version>
         <arquillian-liberty-managed-jakarta.version>2.1.3</arquillian-liberty-managed-jakarta.version>
 
         <!-- PLUGIN PROPERTIES -->
@@ -110,6 +121,7 @@
         <module>jersey</module>
         <module>resteasy</module>
         <module>tomcat</module>
+        <module>jetty</module>
         <module>tck</module>
         <module>examples</module>
         <module>testsuite</module>

@@ -34,6 +34,8 @@ include::_quickstart.adoc[]
 
 include::_tomcat.adoc[]
 
+include::_jetty.adoc[]
+
 include::_configuration.adoc[]
 
 include::_view-engines.adoc[]

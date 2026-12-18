@@ -25,5 +25,6 @@ with a well-defined SPI for other implementations.
 
 On Apache Tomcat, the `krazo-tomcat` dependency brings Eclipse Krazo with the Jakarta REST, CDI and Jakarta Validation
 implementations Tomcat doesn't provide, see <<tomcat>>.
+On Eclipse Jetty, the `krazo-jetty` dependency does the same, see <<jetty>>.
 
 This is the user guide for Eclipse Krazo {krazo-version}. We are trying to keep it up to date with the current features. Please note, that this guide assumes that the examples are, if not specified otherwise, targeting a Jakarta EE 10 environment.

@@ -92,4 +92,14 @@
         </configuration>
     </container>
 
+    <!--
+        https://github.com/arquillian/arquillian-container-jetty
+        See JettyDeploymentProcessor for how the deployments are set up
+    -->
+    <container qualifier="jetty-embedded">
+        <configuration>
+            <property name="bindHttpPort">8080</property>
+        </configuration>
+    </container>
+
 </arquillian>
