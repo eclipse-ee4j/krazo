@@ -62,4 +62,15 @@
             <property name="javaVmArguments">--add-opens=java.base/java.lang=ALL-UNNAMED</property>
         </configuration>
     </container>
+
+    <container qualifier="tomcat-managed">
+        <configuration>
+            <property name="catalinaHome">${tomcat.home}</property>
+            <property name="catalinaBase">${tomcat.home}</property>
+            <property name="user">arquillian</property>
+            <property name="pass">arquillian</property>
+            <property name="bindHttpPort">8080</property>
+            <property name="startupTimeoutInSeconds">120</property>
+        </configuration>
+    </container>
 </arquillian>

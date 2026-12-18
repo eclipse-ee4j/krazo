@@ -215,83 +215,9 @@ Please note, that Thorntail link:https://thorntail.io/posts/the-end-of-an-era/[r
 
 ==== Servlet Containers
 
-The simplest way to get started with MVC is to deploy your app to a JavaEE 8 application server.
-In this setup the application server will provide Jakarta REST, CDI and Bean Validation implementations
-for you. However, there is a large number of users who prefer to run their applications on plain Servlet containers
-like Apache Tomcat and Jetty. In this setup you will have to provide Jakarta REST, CDI and Bean Validations
-yourself.
-
-The following steps will show you how to run Eclipse Krazo on Apache Tomcat using Weld, Jersey and Hibernate Validator (used by Jersey Bean Validation).
-
-=== Required dependencies
-
-The following `pom.xml` example shows the dependency configuration for your application. Please use the corresponding versions according to the Jakarta EE platform you target.
-
-[source,xml]
-----
-<dependencies>
-    <dependency>
-        <groupId>jakarta.ws.rs</groupId>
-        <artifactId>jakarta.ws.rs-api</artifactId>
-        <scope>compile</scope>
-    </dependency>
-
-    <dependency>
-        <groupId>org.glassfish.jersey.core</groupId>
-        <artifactId>jersey-server</artifactId>
-    </dependency>
-
-    <dependency>
-        <groupId>org.glassfish.jersey.core</groupId>
-        <artifactId>jersey-common</artifactId>
-        <scope>compile</scope>
-    </dependency>
-
-    <dependency>
-        <groupId>org.glassfish.jersey.containers</groupId>
-        <artifactId>jersey-container-servlet</artifactId>
-    </dependency>
-
-    <dependency>
-        <groupId>org.glassfish.jersey.inject</groupId>
-        <artifactId>jersey-hk2</artifactId>
-    </dependency>
-
-    <dependency>
-        <groupId>jakarta.validation</groupId>
-        <artifactId>jakarta.validation-api</artifactId>
-        <scope>compile</scope>
-    </dependency>
-
-    <dependency>
-        <groupId>org.glassfish.jersey.ext</groupId>
-        <artifactId>jersey-bean-validation</artifactId>
-    </dependency>
-
-    <dependency>
-        <groupId>jakarta.enterprise</groupId>
-        <artifactId>jakarta.enterprise.cdi-api</artifactId>
-        <scope>compile</scope>
-    </dependency>
-
-    <dependency>
-        <groupId>org.jboss.weld.servlet</groupId>
-        <artifactId>weld-servlet-core</artifactId>
-        <scope>compile</scope>
-    </dependency>
-
-    <dependency>
-        <groupId>org.glassfish.jersey.ext.cdi</groupId>
-        <artifactId>jersey-cdi1x-servlet</artifactId>
-    </dependency>
-
-    <dependency>
-        <groupId>org.eclipse.krazo</groupId>
-        <artifactId>krazo-jersey</artifactId>
-        <version>${krazo.version}</version>
-    </dependency>
-</dependencies>
-----
+[[_required_dependencies]]On a plain Servlet container the application has to bring Jakarta REST, CDI and Jakarta Validation itself,
+because the container doesn't provide them. For Apache Tomcat, the `krazo-tomcat` dependency brings all of
+them, see <<tomcat>>.
 
 === Configuration files
 
