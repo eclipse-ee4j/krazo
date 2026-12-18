@@ -1,0 +1,6 @@
+# The upcoming release, published as snapshots from the main branch.
+version: 4.1.0-SNAPSHOT
+name: Eclipse Krazo 4.1
+mvc: "3.1"
+mvc_api: 3.1.0-SNAPSHOT
+platform: Jakarta EE 12

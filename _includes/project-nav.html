@@ -1,0 +1,18 @@
+{% assign krazo_section = '' %}
+{% if page.url == '/' or page.url == '/index.html' %}{% assign krazo_section = 'home' %}
+{% elsif page.url contains '/downloads/' %}{% assign krazo_section = 'downloads' %}
+{% elsif page.url contains '/certifications/' %}{% assign krazo_section = 'compatibility' %}
+{% endif %}
+<nav class="krazo-nav hidden-print" aria-label="Eclipse Krazo">
+  <div class="container">
+    <a class="krazo-nav-brand" href="{{ '/' | relative_url }}"><i class="fa fa-cubes"></i> Krazo</a>
+    <ul class="krazo-nav-links">
+      <li{% if krazo_section == 'home' %} class="active"{% endif %}><a href="{{ '/' | relative_url }}">Overview</a></li>
+      <li{% if krazo_section == 'downloads' %} class="active"{% endif %}><a href="{{ '/downloads/' | relative_url }}">Downloads</a></li>
+      <li><a href="{{ '/downloads/#preview' | relative_url }}">4.1 Preview <span class="krazo-tag krazo-tag-new">New</span></a></li>
+      <li><a href="{{ '/documentation/latest/index.html' | relative_url }}">Documentation</a></li>
+      <li{% if krazo_section == 'compatibility' %} class="active"{% endif %}><a href="{{ '/certifications/' | relative_url }}">Compatibility</a></li>
+      <li class="krazo-nav-external"><a href="{{ site.links.source }}"><i class="fa fa-github"></i> GitHub</a></li>
+    </ul>
+  </div>
+</nav>

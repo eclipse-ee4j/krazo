@@ -1,0 +1,21 @@
+{% assign latest = site.data.releases[0] %}
+{% assign preview = site.data.preview %}
+<div class="krazo-cards">
+  <div class="krazo-card krazo-card-release">
+    <span class="krazo-tag krazo-tag-latest"><i class="fa fa-check-circle"></i> Latest release</span>
+    {% if latest.security %}<span class="krazo-tag krazo-tag-security"><i class="fa fa-shield"></i> Security fix</span>{% endif %}
+    <h2>Eclipse Krazo {{ latest.version }}</h2>
+    <p>Jakarta MVC {{ latest.mvc }} on {{ latest.platform }}.{% if latest.security %} Fixes
+      <a href="https://www.cve.org/CVERecord?id={{ latest.security }}">{{ latest.security }}</a>: all users should upgrade.{% endif %}</p>
+    <a class="btn btn-primary" href="{{ '/downloads/' | append: latest.version | append: '.html' | relative_url }}"><i class="fa fa-download"></i> Get {{ latest.version }}</a>
+    <a class="btn btn-default" href="{{ site.links.releases }}/tag/{{ latest.version }}"><i class="fa fa-github"></i> Release notes</a>
+    <a class="btn btn-default" href="{{ '/documentation/latest/index.html' | relative_url }}"><i class="fa fa-book"></i> User guide</a>
+  </div>
+  <div class="krazo-card krazo-card-preview">
+    <span class="krazo-tag krazo-tag-preview"><i class="fa fa-flask"></i> Preview</span>
+    <h2>{{ preview.name }}</h2>
+    <p>Jakarta MVC {{ preview.mvc }} on {{ preview.platform }}, and Krazo now runs on Apache Tomcat 12 with <code>krazo-tomcat</code>.
+      Try <code>{{ preview.version }}</code> on GlassFish, WildFly, Open Liberty or Tomcat.</p>
+    <a class="btn btn-krazo" href="{{ '/downloads/#preview' | relative_url }}"><i class="fa fa-rocket"></i> Try the preview</a>
+  </div>
+</div>
