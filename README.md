@@ -5,14 +5,19 @@
 Eclipse Krazo is an implementation of action-based MVC specified by Jakarta MVC 2.0. It builds on top of Jakarta RESTful Webservices 
 and currently contains support for RESTEasy and Jersey with a well-defined SPI for other implementations.
 
+On Apache Tomcat, which provides neither Jakarta REST nor CDI, the `krazo-tomcat` dependency brings Krazo with Jersey,
+Weld, Hibernate Validator and JSTL. See the Apache Tomcat chapter of the [documentation](documentation/src/main/asciidoc/_tomcat.adoc).
+
 ## Running the testsuite
 
-Eclipse Krazo has configurations to run the testsuite against a bunch of application servers like WildFly, Payara, Glassfish or Liberty.
+Eclipse Krazo has configurations to run the testsuite against a bunch of application servers like WildFly, Payara, Glassfish or Liberty,
+and against Apache Tomcat.
 The following sections describe how you test Eclipse Krazo against them. At the moment, we test against following servers:
 
 - Glassfish 8.x.x
 - WildFly 27.x.x
 - OpenLiberty 22.* Beta
+- Apache Tomcat 12 (snapshots, with `krazo-tomcat`)
 
 ### Preconditions
 - JDK 17
@@ -35,6 +40,15 @@ To run the Krazo testsuite with WildFly, you need to run `testsuite-wildfly-mana
 ### OpenLiberty
 To run the Krazo testsuite with OpenLiberty, you just need to run `mvn verify -P testsuite-liberty-managed`. Maven
 will download and configure an instance of OpenLiberty for you.
+
+### Apache Tomcat
+To run the Krazo testsuite with Apache Tomcat, run `mvn verify -P testsuite-tomcat-managed` in the `testsuite` package.
+Maven will download Tomcat, add a user for the Tomcat manager and deploy the tests with `krazo-tomcat`. The Tomcat version
+is set by the `tomcat.version` property. Tomcat 12 is only available as nightly snapshots so far, which Maven downloads
+from the Apache snapshot repository. Install the Krazo modules first, for example with `mvn install -DskipTests` in the
+root directory, so the testsuite uses the current `krazo-tomcat`.
+
+To run the TCK on Apache Tomcat, run `mvn -pl tck -DversionUpdateCheckSkip -Ddash.skip -Dtck-env=tomcat verify` in the root directory.
 
 ### Troubleshooting
 
