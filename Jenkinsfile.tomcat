@@ -56,7 +56,7 @@ pipeline {
             MAVEN_ARGS=-Psnapshots tck/tck-results.sh "Apache Tomcat $SERVER_VERSION (built $SERVER_BUILT)"
           '''
         }
-        archiveArtifacts artifacts: "tck/target/TCK-Results.md"
+        archiveArtifacts artifacts: "tck/target/TCK-Results*.md"
       }
     }
   }
