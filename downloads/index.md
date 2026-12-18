@@ -78,7 +78,7 @@ The dependencies depend on your runtime. These are the runtimes the Jakarta MVC 
 |---|---|---|---|
 | [Eclipse GlassFish](#eclipse-glassfish) | 9.0.0-M4 | `krazo-jersey` | <span class="krazo-tck-pass"><i class="fa fa-check"></i> 167/167</span> |
 | [WildFly](#wildfly) | WildFly Preview 42.0.0.Final | `krazo-resteasy` | <span class="krazo-tck-pass"><i class="fa fa-check"></i> 167/167</span> |
-| [Open Liberty](#open-liberty) | 26.0.0.11 | `krazo-resteasy` | <span class="krazo-tck-partial"><i class="fa fa-exclamation-circle"></i> 159/167</span> |
+| [Open Liberty](#open-liberty) | 26.0.0.12-beta | `krazo-resteasy` | <span class="krazo-tck-partial"><i class="fa fa-exclamation-circle"></i> 159/167</span> |
 | [Apache Tomcat](#apache-tomcat) <span class="krazo-tag krazo-tag-new">New</span> | 12.0.0-M1 snapshots | `krazo-tomcat` | <span class="krazo-tck-pass"><i class="fa fa-check"></i> 167/167</span> |
 | [Eclipse Jetty](#eclipse-jetty) <span class="krazo-tag krazo-tag-new">New</span> | 12.1.16, ee11 environment | `krazo-jetty` | <span class="krazo-tck-pass"><i class="fa fa-check"></i> 167/167</span> |
 {: .table .table-striped}
@@ -125,14 +125,14 @@ Tested with WildFly Preview 42.0.0.Final.
 
 #### Open Liberty {#open-liberty}
 
-Tested with Open Liberty 26.0.0.11 and the features `restfulWS`, `cdi`, `servlet`, `validation` and `pages`.
+Tested with Open Liberty 26.0.0.12-beta and the features `restfulWS`, `cdi`, `servlet`, `validation` and `pages`.
 Use the same dependencies as for WildFly.
 
 Open Liberty doesn't let Krazo stop RESTEasy from validating controller parameters itself. The
 [documentation](../documentation/latest/index.html#_wildfly_jboss_eap_and_openliberty_21_x) describes how to let Krazo
 handle validation on Open Liberty.
 
-Open Liberty 26.0.0.11 ends an expression in a JSP at the first `}`, so expressions with a map literal, such as
+Open Liberty 26.0.0.12-beta ends an expression in a JSP at the first `}`, so expressions with a map literal, such as
 `${mvc.uri('name', {'id': 1})}`, fail. Eight tests of the Jakarta MVC TCK fail because of this.
 
 #### Apache Tomcat <span class="krazo-tag krazo-tag-new">New</span> {#apache-tomcat}
