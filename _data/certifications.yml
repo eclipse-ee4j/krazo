@@ -1,0 +1,82 @@
+# Jakarta MVC TCK results published for Eclipse Krazo, newest first.
+# report is relative to certifications/jakarta-mvc/. label is the short form used on the downloads page.
+- mvc: "3.0"
+  krazo: 4.0.4
+  runtime: WildFly Preview 42.0.0.Final
+  label: WildFly 42, Java 21
+  java: Java 21
+  tck: 3.0.1
+  tests: 135
+  report: 3.0/TCK-Results-RESTEasy.html
+- mvc: "3.0"
+  krazo: 4.0.0
+  runtime: Eclipse GlassFish 8.0.0-M10
+  label: GlassFish 8, Java 21
+  java: Java 21
+  tck: 3.0.0
+  tests: 135
+  report: 3.0/TCK-Results.html
+- mvc: "2.1"
+  krazo: 3.0.1
+  runtime: WildFly 27.0.0.Alpha3
+  label: WildFly 27, Java 17
+  java: Java 17
+  tck: 2.1.0
+  tests: 138
+  report: 2.1/TCK-Results-RESTEasy-Java17.html
+- mvc: "2.1"
+  krazo: 3.0.0
+  runtime: Eclipse GlassFish 7.0.0-M8
+  label: GlassFish 7, Java 17
+  java: Java 17
+  tck: 2.1.0
+  tests: 138
+  report: 2.1/TCK-Results-Java17.html
+- mvc: "2.1"
+  krazo: 3.0.0
+  runtime: Eclipse GlassFish 7.0.0-M8
+  label: GlassFish 7, Java 11
+  java: Java 11
+  tck: 2.1.0
+  tests: 138
+  report: 2.1/TCK-Results-Java11.html
+- mvc: "2.0"
+  krazo: 2.0.1
+  runtime: Eclipse GlassFish 6.0.0
+  label: GlassFish 6, Java 8
+  java: Java 8
+  tck: 2.0.0
+  tests: 132
+  report: 2.0.1/TCK-Results.html#testrun-1
+- mvc: "2.0"
+  krazo: 2.0.1
+  runtime: WildFly 23.0.2.Final
+  label: WildFly 23, Java 8
+  java: Java 8
+  tck: 2.0.0
+  tests: 132
+  report: 2.0.1/TCK-Results.html#testrun-2
+- mvc: "2.0"
+  krazo: 2.0.0
+  runtime: Eclipse GlassFish 6.0.0-RC2
+  label: GlassFish 6, Java 8
+  java: Java 8
+  tck: 2.0.0
+  tests: 132
+  report: 2.0/TCK-Results.html#Summary1
+- mvc: "2.0"
+  krazo: 2.0.0
+  runtime: WildFly 22.0.0.Alpha1
+  label: WildFly 22, Java 15
+  java: Java 15
+  tck: 2.0.0
+  tests: 132
+  report: 2.0/TCK-Results.html#Summary2
+- mvc: "1.1"
+  krazo: 1.1.0
+  runtime: WildFly 18.0.1.Final
+  label: WildFly 18, Java 8
+  java: Java 8
+  tck: 1.1.0
+  tests: 132
+  report: 1.1/TCK-Results.html

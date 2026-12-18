@@ -1,0 +1,39 @@
+# Releases of Eclipse Krazo, newest first. The first entry is the latest release.
+# A release page lives in downloads/<version>.md.
+- version: 4.0.5
+  mvc: "3.0"
+  platform: Jakarta EE 11
+  released: December 2026
+  security: CVE-2026-154220
+- version: 4.0.4
+  mvc: "3.0"
+  platform: Jakarta EE 11
+  released: November 2026
+- version: 4.0.2
+  mvc: "3.0"
+  platform: Jakarta EE 11
+  released: June 2026
+- version: 4.0.0
+  mvc: "3.0"
+  platform: Jakarta EE 11
+  released: April 2025
+- version: 3.0.1
+  mvc: "2.1"
+  platform: Jakarta EE 10
+  released: October 2022
+- version: 3.0.0
+  mvc: "2.1"
+  platform: Jakarta EE 10
+  released: September 2022
+- version: 2.0.1
+  mvc: "2.0"
+  platform: Jakarta EE 9
+  released: May 2021
+- version: 2.0.0
+  mvc: "2.0"
+  platform: Jakarta EE 9
+  released: November 2020
+- version: 1.1.0
+  mvc: "1.1"
+  platform: Jakarta EE 8
+  released: October 2020

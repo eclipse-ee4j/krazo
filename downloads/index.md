@@ -1,143 +1,45 @@
-<style>
-  .krazo-preview-link {
-    display: inline-block;
-    margin-left: .4em;
-    padding: .3em .8em;
-    border-radius: 2em;
-    background: linear-gradient(135deg, #f7941e, #e5531a);
-    color: #fff !important;
-    font-size: .45em;
-    font-weight: 500;
-    letter-spacing: .03em;
-    text-transform: uppercase;
-    vertical-align: middle;
-    box-shadow: 0 2px 6px rgba(229, 83, 26, .35);
-    transition: transform .15s ease, box-shadow .15s ease;
-  }
-  .krazo-preview-link:hover,
-  .krazo-preview-link:focus {
-    text-decoration: none;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(229, 83, 26, .45);
-  }
-  .krazo-cards {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
-    margin: 20px 0 30px;
-  }
-  .krazo-card {
-    flex: 1 1 280px;
-    padding: 22px 24px;
-    border-radius: 8px;
-  }
-  .krazo-card h2 {
-    margin: 10px 0 6px;
-    font-size: 26px;
-  }
-  .krazo-card p {
-    margin-bottom: 14px;
-  }
-  .krazo-card .btn {
-    margin: 0 6px 6px 0;
-  }
-  .krazo-card-release {
-    border: 1px solid #dcdcdc;
-    border-top: 4px solid #3c8d40;
-    background: #fff;
-  }
-  .krazo-card-preview {
-    background: linear-gradient(135deg, #2c2255 0%, #4a2c7a 55%, #7a3b8f 100%);
-    color: #f2eefa;
-  }
-  .krazo-card-preview h2 {
-    color: #fff;
-  }
-  .krazo-card-preview code {
-    background: rgba(255, 255, 255, .14);
-    color: #fff;
-    white-space: nowrap;
-  }
-  .krazo-card-preview .btn-krazo {
-    background: #f7941e;
-    border-color: #f7941e;
-    color: #fff;
-  }
-  .krazo-card-preview .btn-krazo:hover,
-  .krazo-card-preview .btn-krazo:focus {
-    background: #e5531a;
-    border-color: #e5531a;
-    color: #fff;
-  }
-  .krazo-tag {
-    display: inline-block;
-    padding: .25em .7em;
-    border-radius: 2em;
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: .03em;
-    text-transform: uppercase;
-  }
-  .krazo-tag-latest { background: #e3f1e4; color: #2c6b2f; }
-  .krazo-tag-security { background: #fbe3e1; color: #a12a1f; }
-  .krazo-tag-preview { background: rgba(255, 255, 255, .16); color: #fff; }
-  .krazo-tag-new { background: #f7941e; color: #fff; vertical-align: middle; margin-left: .4em; }
-  .krazo-tck-pass { color: #2c6b2f; font-weight: 500; }
-  .krazo-tck-partial { color: #9a5b00; font-weight: 500; }
-  .krazo-callout {
-    margin: 20px 0;
-    padding: 14px 18px;
-    border-left: 4px solid #f7941e;
-    background: #fff7ec;
-    border-radius: 4px;
-  }
-  .krazo-back-to-top {
-    font-size: 13px;
-  }
-  @media (max-width: 767px) {
-    main table.table {
-      display: block;
-      overflow-x: auto;
-    }
-  }
-</style>
+---
+title: Downloads
+---
 
-# Downloads <a class="krazo-preview-link" href="#preview" title="Try Eclipse Krazo 4.1.0-SNAPSHOT"><i class="fa fa-flask"></i> Try the 4.1 preview</a> {#downloads}
+# Downloads <a class="krazo-preview-link" href="#preview" title="Try {{ site.data.preview.name }}"><i class="fa fa-flask"></i> Try the 4.1 preview</a> {#downloads}
 
-<div class="krazo-cards">
-  <div class="krazo-card krazo-card-release">
-    <span class="krazo-tag krazo-tag-latest"><i class="fa fa-check-circle"></i> Latest release</span>
-    <span class="krazo-tag krazo-tag-security"><i class="fa fa-shield"></i> Security fix</span>
-    <h2>Eclipse Krazo 4.0.5</h2>
-    <p>Jakarta MVC 3.0 on Jakarta EE 11. Fixes
-      <a href="https://www.cve.org/CVERecord?id=CVE-2026-154220">CVE-2026-154220</a>: all users should upgrade.</p>
-    <a class="btn btn-primary" href="4.0.5.html"><i class="fa fa-download"></i> Get 4.0.5</a>
-    <a class="btn btn-default" href="https://github.com/eclipse-ee4j/krazo/releases/tag/4.0.5"><i class="fa fa-github"></i> Release notes</a>
-    <a class="btn btn-default" href="../documentation/latest/index.html"><i class="fa fa-book"></i> User guide</a>
-  </div>
-  <div class="krazo-card krazo-card-preview">
-    <span class="krazo-tag krazo-tag-preview"><i class="fa fa-flask"></i> Preview</span>
-    <h2>Eclipse Krazo 4.1</h2>
-    <p>Jakarta MVC 3.1 on Jakarta EE 12, and Krazo now runs on Apache Tomcat 12 with <code>krazo-tomcat</code>.
-      Try <code>4.1.0-SNAPSHOT</code> on GlassFish, WildFly, Open Liberty or Tomcat.</p>
-    <a class="btn btn-krazo" href="#preview"><i class="fa fa-rocket"></i> Try the preview</a>
-  </div>
-</div>
+{% include release-cards.html %}
 
 ## All releases
 
-| Release | Jakarta MVC | Platform | Released |
-|---|---|---|---|
-| [Eclipse Krazo 4.0.5](4.0.5.md) <span class="krazo-tag krazo-tag-latest">Latest</span> | 3.0 | Jakarta EE 11 | December 2026 |
-| [Eclipse Krazo 4.0.4](4.0.4.md) | 3.0 | Jakarta EE 11 | November 2026 |
-| [Eclipse Krazo 4.0.2](4.0.2.md) | 3.0 | Jakarta EE 11 | June 2026 |
-| [Eclipse Krazo 4.0.0](4.0.0.md) | 3.0 | Jakarta EE 11 | April 2025 |
-| [Eclipse Krazo 3.0.1](3.0.1.md) | 2.1 | Jakarta EE 10 | October 2022 |
-| [Eclipse Krazo 3.0.0](3.0.0.md) | 2.1 | Jakarta EE 10 | September 2022 |
-| [Eclipse Krazo 2.0.1](2.0.1.md) | 2.0 | Jakarta EE 9 | May 2021 |
-| [Eclipse Krazo 2.0.0](2.0.0.md) | 2.0 | Jakarta EE 9 | November 2020 |
-| [Eclipse Krazo 1.1.0](1.1.0.md) | 1.1 | Jakarta EE 8 | October 2020 |
-{: .table .table-striped}
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>Release</th>
+      <th>Jakarta MVC</th>
+      <th>Platform</th>
+      <th>Released</th>
+      <th>TCK results</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for release in site.data.releases %}
+    {% assign certs = site.data.certifications | where: "krazo", release.version %}
+    <tr>
+      <td>
+        <a href="{{ '/downloads/' | append: release.version | append: '.html' | relative_url }}">Eclipse Krazo {{ release.version }}</a>
+        {% if forloop.first %}<span class="krazo-tag krazo-tag-latest">Latest</span>{% endif %}
+        {% if release.security %}<span class="krazo-tag krazo-tag-security" title="Fixes {{ release.security }}"><i class="fa fa-shield"></i> Security</span>{% endif %}
+      </td>
+      <td>{{ release.mvc }}</td>
+      <td>{{ release.platform }}</td>
+      <td>{{ release.released }}</td>
+      <td>
+        {% if certs.size == 0 %}<span class="text-muted">&mdash;</span>{% endif %}
+        {% for cert in certs %}<a href="{{ '/certifications/jakarta-mvc/' | append: cert.report | relative_url }}" title="{{ cert.runtime }}, {{ cert.java }}, TCK {{ cert.tck }}"><i class="fa fa-check"></i> {{ cert.label }}</a>{% unless forloop.last %}<br>{% endunless %}{% endfor %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+The [compatibility page]({{ '/certifications/' | relative_url }}) lists all Jakarta MVC TCK results.
 
 ## <i class="fa fa-flask"></i> Preview: Eclipse Krazo 4.1.0-SNAPSHOT {#preview}
 

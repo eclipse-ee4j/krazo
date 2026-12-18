@@ -3,16 +3,34 @@ github: [metadata]
 remote_theme: eclipsefdn/jekyll-theme-eclipsefdn
 #theme: jekyll-theme-eclipsefdn # for local execution
 
-title: [Eclipse Krazo]
-description: [Eclipse Krazo is an implementation of action-based MVC specified by Jakarta MVC.]
+title: Eclipse Krazo
+description: Eclipse Krazo is an implementation of action-based MVC specified by Jakarta MVC.
 
 latestVersion: '4.0.5'
 
 links:
   source: https://github.com/eclipse-ee4j/krazo
+  issues: https://github.com/eclipse-ee4j/krazo/issues
+  releases: https://github.com/eclipse-ee4j/krazo/releases
   docs: https://eclipse-ee4j.github.io/krazo/documentation/latest/index.html
   #javadocs: https://eclipse-ee4j.github.io/krazo.github.io/apidocs/latest/krazo/index.html
   download: https://eclipse-ee4j.github.io/krazo/downloads/index.html
   mailinglist: https://accounts.eclipse.org/mailing-list/krazo-dev
+  project: https://projects.eclipse.org/projects/ee4j.krazo
+  spec: https://jakarta.ee/specifications/mvc/
   hide_issuetracker: true
   #faq: FAQ
+
+defaults:
+  - scope:
+      path: "downloads"
+    values:
+      parent:
+        title: Downloads
+        url: /downloads/
+  - scope:
+      path: "certifications"
+    values:
+      parent:
+        title: Compatibility
+        url: /certifications/
