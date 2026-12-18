@@ -596,5 +596,251 @@
                 </plugins>
             </build>
         </profile>
+
+        <!--
+            Runs the testsuite on embedded Eclipse Jetty (ee11 environment) with krazo-jetty.
+            The test JVM is the Jetty server here, so its classpath has only what a Jetty
+            server with the ee11-annotations, ee11-apache-jsp and ee11-cdi modules has, and the
+            test tools. Krazo and the libraries krazo-jetty brings go into the deployments only.
+        -->
+        <profile>
+            <id>testsuite-jetty-embedded</id>
+
+            <properties>
+                <skipITs>false</skipITs>
+            </properties>
+
+            <!--
+                Same versions as krazo-jetty declares for applications. Without these entries the
+                provided ones from krazo-parent would apply to the test deployments.
+            -->
+            <dependencyManagement>
+                <dependencies>
+                    <dependency>
+                        <groupId>jakarta.ws.rs</groupId>
+                        <artifactId>jakarta.ws.rs-api</artifactId>
+                        <version>${jetty.jakarta.ws.rs-api.version}</version>
+                        <scope>compile</scope>
+                    </dependency>
+                    <dependency>
+                        <groupId>jakarta.validation</groupId>
+                        <artifactId>jakarta.validation-api</artifactId>
+                        <version>${jetty.jakarta.validation-api.version}</version>
+                        <scope>compile</scope>
+                    </dependency>
+                    <dependency>
+                        <groupId>jakarta.servlet.jsp.jstl</groupId>
+                        <artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
+                        <version>${jetty.jstl-api.version}</version>
+                        <scope>compile</scope>
+                    </dependency>
+                    <dependency>
+                        <groupId>org.glassfish.jersey.core</groupId>
+                        <artifactId>jersey-common</artifactId>
+                        <version>${jetty.jersey.version}</version>
+                        <scope>compile</scope>
+                    </dependency>
+                    <dependency>
+                        <groupId>org.glassfish.jersey.core</groupId>
+                        <artifactId>jersey-server</artifactId>
+                        <version>${jetty.jersey.version}</version>
+                        <scope>compile</scope>
+                    </dependency>
+                    <dependency>
+                        <groupId>org.glassfish.jersey.core</groupId>
+                        <artifactId>jersey-client</artifactId>
+                        <version>${jetty.jersey.version}</version>
+                        <scope>compile</scope>
+                    </dependency>
+                    <!-- The CDI API of Jetty's ee11 environment, instead of the CDI 5 of krazo-parent -->
+                    <dependency>
+                        <groupId>jakarta.enterprise</groupId>
+                        <artifactId>jakarta.enterprise.cdi-api</artifactId>
+                        <version>4.1.0</version>
+                        <scope>provided</scope>
+                    </dependency>
+                    <dependency>
+                        <groupId>jakarta.enterprise</groupId>
+                        <artifactId>jakarta.enterprise.lang-model</artifactId>
+                        <version>4.1.0</version>
+                        <scope>provided</scope>
+                    </dependency>
+                    <!-- Also keeps the Jetty 9 artifacts HtmlUnit depends on from replacing Jetty 12 ones -->
+                    <dependency>
+                        <groupId>org.eclipse.jetty</groupId>
+                        <artifactId>jetty-bom</artifactId>
+                        <version>${jetty.version}</version>
+                        <type>pom</type>
+                        <scope>import</scope>
+                    </dependency>
+                    <dependency>
+                        <groupId>org.eclipse.jetty.ee11</groupId>
+                        <artifactId>jetty-ee11-bom</artifactId>
+                        <version>${jetty.version}</version>
+                        <type>pom</type>
+                        <scope>import</scope>
+                    </dependency>
+                </dependencies>
+            </dependencyManagement>
+
+            <dependencies>
+                <dependency>
+                    <groupId>org.eclipse.krazo</groupId>
+                    <artifactId>krazo-jetty</artifactId>
+                    <version>${project.version}</version>
+                </dependency>
+                <!-- The mixedsetup tests return JSON -->
+                <dependency>
+                    <groupId>org.glassfish.jersey.media</groupId>
+                    <artifactId>jersey-media-json-binding</artifactId>
+                    <version>${jetty.jersey.version}</version>
+                </dependency>
+
+                <!-- Embedded Jetty -->
+                <dependency>
+                    <groupId>org.jboss.arquillian.container</groupId>
+                    <artifactId>arquillian-jetty-embedded-12-1-ee11</artifactId>
+                    <version>${arquillian-jetty.version}</version>
+                    <scope>test</scope>
+                    <exclusions>
+                        <!-- Weld comes with krazo-jetty in the deployment -->
+                        <exclusion>
+                            <groupId>org.jboss.weld.servlet</groupId>
+                            <artifactId>weld-servlet-core</artifactId>
+                        </exclusion>
+                        <exclusion>
+                            <groupId>com.h2database</groupId>
+                            <artifactId>h2</artifactId>
+                        </exclusion>
+                        <exclusion>
+                            <groupId>org.junit.jupiter</groupId>
+                            <artifactId>junit-jupiter</artifactId>
+                        </exclusion>
+                    </exclusions>
+                </dependency>
+                <dependency>
+                    <groupId>org.eclipse.jetty</groupId>
+                    <artifactId>jetty-deploy</artifactId>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.eclipse.jetty.http2</groupId>
+                    <artifactId>jetty-http2-server</artifactId>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.eclipse.jetty.ee11</groupId>
+                    <artifactId>jetty-ee11-webapp</artifactId>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.eclipse.jetty.ee11</groupId>
+                    <artifactId>jetty-ee11-annotations</artifactId>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.eclipse.jetty.ee11</groupId>
+                    <artifactId>jetty-ee11-plus</artifactId>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.eclipse.jetty.ee11</groupId>
+                    <artifactId>jetty-ee11-cdi</artifactId>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.eclipse.jetty.ee11</groupId>
+                    <artifactId>jetty-ee11-apache-jsp</artifactId>
+                    <scope>test</scope>
+                </dependency>
+                <!-- APIs the ee11-plus module of Jetty provides -->
+                <dependency>
+                    <groupId>jakarta.enterprise</groupId>
+                    <artifactId>jakarta.enterprise.cdi-api</artifactId>
+                    <scope>provided</scope>
+                </dependency>
+                <dependency>
+                    <groupId>jakarta.inject</groupId>
+                    <artifactId>jakarta.inject-api</artifactId>
+                    <version>2.0.1</version>
+                    <scope>provided</scope>
+                </dependency>
+            </dependencies>
+
+            <build>
+                <plugins>
+                    <!-- Test code that needs the Jetty adapter -->
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>build-helper-maven-plugin</artifactId>
+                        <version>3.6.1</version>
+                        <executions>
+                            <execution>
+                                <id>add-jetty-test-sources</id>
+                                <phase>generate-test-sources</phase>
+                                <goals>
+                                    <goal>add-test-source</goal>
+                                    <goal>add-test-resource</goal>
+                                </goals>
+                                <configuration>
+                                    <sources>
+                                        <source>${project.basedir}/src/test/jetty/java</source>
+                                    </sources>
+                                    <resources>
+                                        <resource>
+                                            <directory>${project.basedir}/src/test/jetty/resources</directory>
+                                        </resource>
+                                    </resources>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <!-- Sets the groupId:artifactId:jar properties to the paths of the dependencies -->
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-dependency-plugin</artifactId>
+                        <version>${maven-dependency-plugin.version}</version>
+                        <executions>
+                            <execution>
+                                <id>dependency-paths</id>
+                                <goals>
+                                    <goal>properties</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <artifactId>maven-failsafe-plugin</artifactId>
+                        <configuration>
+                            <systemProperties>
+                                <arquillian.launch>jetty-embedded</arquillian.launch>
+                                <testsuite.profile>testsuite-jetty-embedded</testsuite.profile>
+                            </systemProperties>
+                            <!--
+                                Leaves out the compile and runtime dependencies, Krazo and krazo-jetty among them:
+                                the deployments get them. Provided and test dependencies stay.
+                            -->
+                            <classpathDependencyScopeExclude>runtime</classpathDependencyScopeExclude>
+                            <!-- Used by the tests as clients. JettyDeploymentProcessor hides them from the deployments -->
+                            <additionalClasspathElements>
+                                <additionalClasspathElement>${org.eclipse.krazo:krazo-core:jar}</additionalClasspathElement>
+                                <additionalClasspathElement>${jakarta.ws.rs:jakarta.ws.rs-api:jar}</additionalClasspathElement>
+                            </additionalClasspathElements>
+                            <classpathDependencyExcludes>
+                                <!-- Jetty provides only some of these APIs, and those of CDI 4.1 -->
+                                <classpathDependencyExclude>jakarta.platform:jakarta.jakartaee-web-api</classpathDependencyExclude>
+                                <classpathDependencyExclude>jakarta.cdi:jakarta.cdi-api</classpathDependencyExclude>
+                                <classpathDependencyExclude>jakarta.cdi:jakarta.cdi-el-api</classpathDependencyExclude>
+                                <classpathDependencyExclude>jakarta.cdi:jakarta.cdi-lang-model-api</classpathDependencyExclude>
+                                <!-- Jetty 9 WebSocket client of HtmlUnit, which the tests don't use -->
+                                <classpathDependencyExclude>org.eclipse.jetty.websocket:websocket-client</classpathDependencyExclude>
+                                <classpathDependencyExclude>org.eclipse.jetty.websocket:websocket-common</classpathDependencyExclude>
+                                <classpathDependencyExclude>org.eclipse.jetty.websocket:websocket-api</classpathDependencyExclude>
+                            </classpathDependencyExcludes>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
     </profiles>
 </project>

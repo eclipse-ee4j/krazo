@@ -7,17 +7,20 @@ and currently contains support for RESTEasy and Jersey with a well-defined SPI f
 
 On Apache Tomcat, which provides neither Jakarta REST nor CDI, the `krazo-tomcat` dependency brings Krazo with Jersey,
 Weld, Hibernate Validator and JSTL. See the Apache Tomcat chapter of the [documentation](documentation/src/main/asciidoc/_tomcat.adoc).
+On Eclipse Jetty 12.1, the `krazo-jetty` dependency does the same with the Jakarta EE 11 versions of these libraries.
+See the Eclipse Jetty chapter of the [documentation](documentation/src/main/asciidoc/_jetty.adoc).
 
 ## Running the testsuite
 
 Eclipse Krazo has configurations to run the testsuite against a bunch of application servers like WildFly, Payara, Glassfish or Liberty,
-and against Apache Tomcat.
+and against Apache Tomcat and Eclipse Jetty.
 The following sections describe how you test Eclipse Krazo against them. At the moment, we test against following servers:
 
 - Glassfish 8.x.x
 - WildFly 27.x.x
 - OpenLiberty 26.x, including beta releases
 - Apache Tomcat 12 (snapshots, with `krazo-tomcat`)
+- Eclipse Jetty 12.1, ee11 environment (embedded, with `krazo-jetty`)
 
 ### Preconditions
 - JDK 17
@@ -52,6 +55,14 @@ from the Apache snapshot repository. Install the Krazo modules first, for exampl
 root directory, so the testsuite uses the current `krazo-tomcat`.
 
 To run the TCK on Apache Tomcat, run `mvn -pl tck -DversionUpdateCheckSkip -Ddash.skip -Dtck-env=tomcat verify` in the root directory.
+
+### Eclipse Jetty
+To run the Krazo testsuite with Eclipse Jetty, run `mvn verify -P testsuite-jetty-embedded` in the `testsuite` package.
+Jetty runs embedded in the test JVM, in its ee11 environment, and the tests are deployed with `krazo-jetty`. The Jetty
+version is set by the `jetty.version` property. As for Tomcat, install the Krazo modules first, so the testsuite uses the
+current `krazo-jetty`.
+
+To run the TCK on Eclipse Jetty, run `mvn -pl tck -DversionUpdateCheckSkip -Ddash.skip -Dtck-env=jetty verify` in the root directory.
 
 ### Troubleshooting
 

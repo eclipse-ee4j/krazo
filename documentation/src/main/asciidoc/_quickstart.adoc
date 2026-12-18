@@ -217,7 +217,7 @@ Please note, that Thorntail link:https://thorntail.io/posts/the-end-of-an-era/[r
 
 [[_required_dependencies]]On a plain Servlet container the application has to bring Jakarta REST, CDI and Jakarta Validation itself,
 because the container doesn't provide them. For Apache Tomcat, the `krazo-tomcat` dependency brings all of
-them, see <<tomcat>>.
+them, see <<tomcat>>. For Eclipse Jetty, the `krazo-jetty` dependency does, see <<jetty>>.
 
 === Configuration files
 

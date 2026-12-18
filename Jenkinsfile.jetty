@@ -1,0 +1,58 @@
+// Runs the Jakarta MVC TCK against Eclipse Jetty with krazo-jetty.
+// The tck-jetty profile runs Jetty embedded in the test JVM through the Arquillian adapter,
+// in the ee11 environment of Jetty 12.1. Jetty has no Jakarta EE 12 environment yet.
+pipeline {
+  agent any
+
+  tools {
+    maven "apache-maven-latest"
+    jdk "temurin-jdk21-latest"
+  }
+
+//  environment {
+//    JETTY_VERSION = "12.1.16"
+//  }
+
+  stages {
+    stage("Compile") {
+      steps {
+        withMaven() {
+          sh "mvn -U -Psnapshots compile"
+        }
+      }
+    }
+
+    stage("Unit Tests & install") {
+      steps {
+        withMaven() {
+          sh "mvn -Psnapshots install"
+        }
+      }
+    }
+
+    // Uses jetty.version from the POM unless the job sets JETTY_VERSION
+    stage("TCK on Eclipse Jetty") {
+      steps {
+        withMaven() {
+          sh '''
+            mvn -U -Psnapshots -pl tck -DversionUpdateCheckSkip -Ddash.skip -Dtck-env=jetty \
+                ${JETTY_VERSION:+-Djetty.version=$JETTY_VERSION} -Dmaven.test.failure.ignore=true verify
+          '''
+        }
+      }
+    }
+
+    // Test failures make the build unstable instead of failing it, so this stage always runs
+    stage("TCK Results") {
+      steps {
+        withMaven() {
+          sh '''
+            SERVER_VERSION="${JETTY_VERSION:-$(mvn -q -pl tck help:evaluate -Dexpression=jetty.version -DforceStdout)}"
+            MAVEN_ARGS=-Psnapshots tck/tck-results.sh "Eclipse Jetty $SERVER_VERSION (ee11 environment)"
+          '''
+        }
+        archiveArtifacts artifacts: "tck/target/TCK-Results*.md"
+      }
+    }
+  }
+}
